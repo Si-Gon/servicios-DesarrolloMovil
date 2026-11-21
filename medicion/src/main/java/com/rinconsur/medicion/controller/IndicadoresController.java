@@ -1,5 +1,6 @@
 package com.rinconsur.medicion.controller;
 
+import com.rinconsur.medicion.dto.AccesoVista;
 import com.rinconsur.medicion.dto.IndicadorDiaVista;
 import com.rinconsur.medicion.repository.IndicadorRepositorio;
 import io.swagger.v3.oas.annotations.Operation;
@@ -51,6 +52,26 @@ public class IndicadoresController {
         return filas.isEmpty() ? null : aVista(filas.get(0));
     }
 
+    @GetMapping("/accesos")
+    @Operation(summary = "El desglose por acceso de un tipo de día, opcionalmente de una semana")
+    public List<AccesoVista> accesosDelTipo(
+        @RequestParam String tipoDia,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta
+    ) {
+        LocalDate inicio = desde == null ? LocalDate.of(1900, 1, 1) : desde;
+        LocalDate fin = hasta == null ? LocalDate.of(2999, 12, 31) : hasta;
+        return aAccesos(indicadores.accesosDelTipo(tipoDia, inicio, fin));
+    }
+
+    @GetMapping("/{fecha}/accesos")
+    @Operation(summary = "El desglose por acceso de un día: cuánto entró y cuánto tránsito se midió en cada puerta")
+    public List<AccesoVista> accesosDelDia(
+        @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha
+    ) {
+        return aAccesos(indicadores.accesosDelDia(fecha));
+    }
+
     @GetMapping("/pendientes/{fecha}")
     @Operation(summary = "Bloques con ingresos cargados que todavía no tienen sesión validada")
     public List<Map<String, Object>> pendientes(
@@ -63,6 +84,17 @@ public class IndicadoresController {
             "ultimaSesionValida", f[3] == null ? "" : String.valueOf(f[3]),
             "diasSinMedir", f[4] == null ? 0 : f[4],
             "semanasSinMedir", f[5] == null ? 0.0 : f[5]
+        )).toList();
+    }
+
+    // Cada fila del desglose: el acceso, sus ingresos y el tránsito, que es nulo cuando ningún
+    // bloque de esa puerta tiene medición (y el origen lo dice).
+    private List<AccesoVista> aAccesos(List<Object[]> filas) {
+        return filas.stream().map(f -> new AccesoVista(
+            ((Number) f[0]).intValue(),
+            ((Number) f[1]).longValue(),
+            f[2] == null ? null : ((Number) f[2]).longValue(),
+            String.valueOf(f[3])
         )).toList();
     }
 

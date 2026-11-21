@@ -137,6 +137,56 @@ class IndicadoresYReporteControllerTest {
             .andExpect(jsonPath("$[0].diasSinMedir").value(0));
     }
 
+    @Test
+    void accesosDelDia_devuelveUnaFilaPorPuertaConSuTransito() throws Exception {
+        // A4 es la puerta del anexo: 210 ingresos en el bloque de las 13:00 con 54,0 % medido.
+        when(indicadores.accesosDelDia(LocalDate.of(2026, 9, 15))).thenReturn(List.<Object[]>of(
+            new Object[]{1, 1415L, null, "sin información"},
+            new Object[]{4, 1850L, 113L, "medido"}
+        ));
+
+        mvc.perform(get("/api/indicadores/2026-09-15/accesos"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(2))
+            .andExpect(jsonPath("$[1].idAcceso").value(4))
+            .andExpect(jsonPath("$[1].ingresos").value(1850))
+            .andExpect(jsonPath("$[1].transito").value(113))
+            .andExpect(jsonPath("$[1].origen").value("medido"));
+    }
+
+    @Test
+    void accesosDelDia_deUnaPuertaSinMedir_noInventaCeroDeTransito() throws Exception {
+        // Sin medición el tránsito es nulo, no cero: cero se lee como "pasó nadie".
+        when(indicadores.accesosDelDia(any())).thenReturn(List.<Object[]>of(
+            new Object[]{2, 1185L, null, "sin información"}));
+
+        mvc.perform(get("/api/indicadores/2026-09-15/accesos"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].transito").doesNotExist())
+            .andExpect(jsonPath("$[0].origen").value("sin información"));
+    }
+
+    @Test
+    void accesosDelDia_deUnDiaSinCarga_devuelveLaListaVacia() throws Exception {
+        when(indicadores.accesosDelDia(any())).thenReturn(List.of());
+
+        mvc.perform(get("/api/indicadores/2026-11-21/accesos"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void accesosDelTipo_sinFechas_agregaConExtremosAbiertos() throws Exception {
+        when(indicadores.accesosDelTipo(eq("Habil"), any(), any())).thenReturn(List.<Object[]>of(
+            new Object[]{4, 1850L, 113L, "medido"}));
+
+        mvc.perform(get("/api/indicadores/accesos").param("tipoDia", "Habil"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].idAcceso").value(4));
+
+        verify(indicadores).accesosDelTipo("Habil", LocalDate.of(1900, 1, 1), LocalDate.of(2999, 12, 31));
+    }
+
     private List<Object[]> avanceMes(int dias, String conversion) {
         List<Object[]> filas = new ArrayList<>();
         filas.add(new Object[]{dias, new BigDecimal(conversion)});

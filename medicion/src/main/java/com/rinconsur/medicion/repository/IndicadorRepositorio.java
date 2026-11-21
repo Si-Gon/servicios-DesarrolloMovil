@@ -38,6 +38,35 @@ public interface IndicadorRepositorio extends Repository<SesionObservacion, Inte
                                @Param("desde") LocalDate desde,
                                @Param("hasta") LocalDate hasta);
 
+    // El desglose por acceso sale de la misma vista que el número de la tienda: si arriba dice
+    // 8,7 % y abajo la suma de las cuatro puertas no da lo mismo, es que se calculó dos veces.
+    @Query(value = """
+        SELECT id_acceso, COALESCE(SUM(ingresos), 0), SUM(transito_estimado),
+               CASE WHEN SUM(CASE WHEN origen = 'medido' THEN 1 ELSE 0 END) > 0 THEN 'medido'
+                    WHEN SUM(CASE WHEN origen = 'estimado' THEN 1 ELSE 0 END) > 0 THEN 'estimado'
+                    ELSE 'sin información' END AS origen
+        FROM v_transito_bloque
+        WHERE fecha = :fecha
+        GROUP BY id_acceso
+        ORDER BY id_acceso
+        """, nativeQuery = true)
+    List<Object[]> accesosDelDia(@Param("fecha") LocalDate fecha);
+
+    @Query(value = """
+        SELECT id_acceso, COALESCE(SUM(ingresos), 0), SUM(transito_estimado),
+               CASE WHEN SUM(CASE WHEN origen = 'medido' THEN 1 ELSE 0 END) > 0 THEN 'medido'
+                    WHEN SUM(CASE WHEN origen = 'estimado' THEN 1 ELSE 0 END) > 0 THEN 'estimado'
+                    ELSE 'sin información' END AS origen
+        FROM v_transito_bloque
+        WHERE tipo_dia = :tipo
+          AND fecha BETWEEN :desde AND :hasta
+        GROUP BY id_acceso
+        ORDER BY id_acceso
+        """, nativeQuery = true)
+    List<Object[]> accesosDelTipo(@Param("tipo") String tipo,
+                                 @Param("desde") LocalDate desde,
+                                 @Param("hasta") LocalDate hasta);
+
     @Query(value = """
         SELECT id_acceso, fecha, id_bloque, ultima_sesion_valida, dias_sin_medir, semanas_sin_medir
         FROM v_pendiente_medir

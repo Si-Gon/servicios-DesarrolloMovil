@@ -107,6 +107,8 @@ CORS. Cada servicio sigue teniendo además el suyo en `http://localhost:809x/swa
 | GET | `/api/registros/sesion/{id}/ultimos` | Los últimos diez registros válidos |
 | GET | `/api/indicadores/{fecha}` | Conversión y tránsito del día, leídos de la vista |
 | GET | `/api/indicadores?tipoDia=Habil` | Agregado por tipo de día, con `desde` y `hasta` opcionales |
+| GET | `/api/indicadores/{fecha}/accesos` | Desglose por acceso del día: ingresos y tránsito de cada puerta |
+| GET | `/api/indicadores/accesos?tipoDia=Habil` | Desglose por acceso de un tipo de día, con `desde` y `hasta` opcionales |
 | GET | `/api/indicadores/pendientes/{fecha}` | Bloques con ingresos cargados sin sesión validada |
 
 ## Las reglas de la sesión
