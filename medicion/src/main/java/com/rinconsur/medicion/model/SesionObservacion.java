@@ -28,8 +28,6 @@ public class SesionObservacion {
     @Column(nullable = false, length = 10)
     private String codigo;
 
-    // El acceso y el observador viven en otros servicios: acá son columnas simples, sin clave
-    // foránea, porque cada base es de su dueño.
     @Column(name = "id_acceso", nullable = false)
     private Integer idAcceso;
 

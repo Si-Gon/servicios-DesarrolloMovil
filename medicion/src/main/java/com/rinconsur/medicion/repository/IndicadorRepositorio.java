@@ -9,7 +9,6 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.util.List;
 
-// Las vistas son el contrato del cálculo: el servicio las lee y no reimplementa la fórmula.
 public interface IndicadorRepositorio extends Repository<SesionObservacion, Integer> {
 
     @Query(value = """
@@ -38,8 +37,6 @@ public interface IndicadorRepositorio extends Repository<SesionObservacion, Inte
                                @Param("desde") LocalDate desde,
                                @Param("hasta") LocalDate hasta);
 
-    // El desglose por acceso sale de la misma vista que el número de la tienda: si arriba dice
-    // 8,7 % y abajo la suma de las cuatro puertas no da lo mismo, es que se calculó dos veces.
     @Query(value = """
         SELECT id_acceso, COALESCE(SUM(ingresos), 0), SUM(transito_estimado),
                CASE WHEN SUM(CASE WHEN origen = 'medido' THEN 1 ELSE 0 END) > 0 THEN 'medido'

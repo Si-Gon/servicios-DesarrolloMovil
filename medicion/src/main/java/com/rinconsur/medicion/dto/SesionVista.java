@@ -5,8 +5,6 @@ import com.rinconsur.medicion.model.SesionObservacion;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-// Lo que la lista de sesiones necesita mostrar. El nombre del acceso no viene de acá: la app
-// ya tiene el catálogo y lo resuelve con el id, así este servicio no depende de otro para pintar.
 public record SesionVista(
     Integer id,
     String codigo,

@@ -2,7 +2,6 @@ package com.rinconsur.usuarios.dto;
 
 import com.rinconsur.usuarios.model.Usuario;
 
-// Lo que la app necesita para armar el menú y la ficha: nunca el hash ni la foto.
 public record UsuarioVista(
     Integer id,
     String rut,

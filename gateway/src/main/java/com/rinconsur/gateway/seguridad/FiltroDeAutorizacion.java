@@ -17,9 +17,6 @@ import reactor.core.publisher.Mono;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
-// Corre antes de las rutas (-100): si la petición no está autorizada no llega al servicio.
-// Lo que sí pasa lleva el identificador y el perfil en cabeceras, para que el servicio dueño
-// no tenga que preguntarle nada a usuarios.
 @Component
 public class FiltroDeAutorizacion implements GlobalFilter, Ordered {
 
@@ -73,8 +70,6 @@ public class FiltroDeAutorizacion implements GlobalFilter, Ordered {
         return chain.filter(exchange.mutate().request(conIdentidad).build());
     }
 
-    // El cuerpo del error se escribe acá porque el filtro corre antes de que exista un
-    // controlador que pueda lanzar una excepción.
     private Mono<Void> rechazar(ServerWebExchange exchange, HttpStatus estado, String motivo) {
         ServerHttpResponse respuesta = exchange.getResponse();
         respuesta.setStatusCode(estado);

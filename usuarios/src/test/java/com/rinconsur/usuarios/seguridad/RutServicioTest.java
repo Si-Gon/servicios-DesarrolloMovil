@@ -5,8 +5,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// El módulo 11 es lo que impide que un RUT inventado entre al sistema o que la misma persona
-// quede dos veces con el dígito cambiado.
 @DisplayName("RUT chileno")
 class RutServicioTest {
 
@@ -21,7 +19,7 @@ class RutServicioTest {
 
     @Test
     void esValido_unRutConDigitoK_seAceptaEnMayuscula() {
-        // 10.000.013 es el cuerpo más bajo cuyo dígito verificador es K.
+
         assertThat(ruts.esValido("10.000.013-K")).isTrue();
         assertThat(ruts.esValido("10.000.013-k")).isTrue();
     }

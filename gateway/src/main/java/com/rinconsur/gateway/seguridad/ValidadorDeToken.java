@@ -10,9 +10,6 @@ import javax.crypto.SecretKey;
 import java.util.Base64;
 import java.util.Optional;
 
-// Verifica la firma y la vigencia del token que emite el servicio de usuarios.
-// Cualquier problema —firma, vencimiento, formato— se traduce a vacío: un token malo es un 401,
-// nunca un 500.
 @Component
 public class ValidadorDeToken {
 

@@ -5,8 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-// El administrador no elige clave: el servicio genera un código temporal y la persona
-// define su clave y su pregunta en el primer acceso.
 public record CrearUsuarioPeticion(
     @NotBlank(message = "El RUT es obligatorio.") String rut,
     @NotBlank(message = "Los nombres son obligatorios.") String nombres,

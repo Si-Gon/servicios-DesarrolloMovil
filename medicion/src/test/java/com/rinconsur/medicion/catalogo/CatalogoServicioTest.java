@@ -15,8 +15,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-// La única llamada entre servicios, y es de lectura. Lo que importa: una hora cae en un bloque y
-// el acceso tiene que existir; y si catálogos no responde, la medición no se cae por eso.
 @DisplayName("Catálogos vistos desde medición")
 class CatalogoServicioTest {
 
@@ -102,7 +100,6 @@ class CatalogoServicioTest {
     void exigirAcceso_siElCatalogoNoResponde_dejaPasarLaProgramacion() {
         when(cliente.accesos()).thenThrow(new RuntimeException("timeout"));
 
-        // Se prefiere programar sin validar que dejar al supervisor sin poder programar.
         servicio.exigirAcceso(4);
         assertThat(servicio.accesos()).isEmpty();
     }

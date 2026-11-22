@@ -25,8 +25,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Los números del anexo y el informe mensual. Dos cosas se prueban acá que ya fallaron en
-// producción: las columnas nulas de una vista (SUM sobre un bloque sin datos) y el mes sin cifras.
 @DisplayName("API de indicadores y reporte")
 class IndicadoresYReporteControllerTest {
 
@@ -45,7 +43,6 @@ class IndicadoresYReporteControllerTest {
             .build();
     }
 
-    // 12 columnas: fecha, tipo de día y los ocho números del día.
     private Object[] filaDelDia() {
         return new Object[]{
             LocalDate.of(2026, 9, 15), "Habil",
@@ -55,7 +52,6 @@ class IndicadoresYReporteControllerTest {
         };
     }
 
-    // 13 columnas: el agregado trae desde y hasta antes del tipo de día.
     private Object[] filaDelTipo() {
         return new Object[]{
             LocalDate.of(2026, 9, 14), LocalDate.of(2026, 9, 20), "Habil",
@@ -139,7 +135,7 @@ class IndicadoresYReporteControllerTest {
 
     @Test
     void accesosDelDia_devuelveUnaFilaPorPuertaConSuTransito() throws Exception {
-        // A4 es la puerta del anexo: 210 ingresos en el bloque de las 13:00 con 54,0 % medido.
+
         when(indicadores.accesosDelDia(LocalDate.of(2026, 9, 15))).thenReturn(List.<Object[]>of(
             new Object[]{1, 1415L, null, "sin información"},
             new Object[]{4, 1850L, 113L, "medido"}
@@ -156,7 +152,7 @@ class IndicadoresYReporteControllerTest {
 
     @Test
     void accesosDelDia_deUnaPuertaSinMedir_noInventaCeroDeTransito() throws Exception {
-        // Sin medición el tránsito es nulo, no cero: cero se lee como "pasó nadie".
+
         when(indicadores.accesosDelDia(any())).thenReturn(List.<Object[]>of(
             new Object[]{2, 1185L, null, "sin información"}));
 
@@ -231,7 +227,7 @@ class IndicadoresYReporteControllerTest {
 
     @Test
     void reporte_deUnMesSinCifras_informaElUltimoMesConDatos() throws Exception {
-        // Noviembre no tiene carga: en vez de un informe en cero se cae a octubre y se dice cuál es.
+
         when(reporte.avanceDelMes("2026-11")).thenReturn(avanceMes(0, "0"));
         when(reporte.ultimoMesConDatos()).thenReturn("2026-10");
         when(reporte.avanceDelMes("2026-10")).thenReturn(avanceMes(1, "8.7"));
@@ -250,8 +246,7 @@ class IndicadoresYReporteControllerTest {
 
     @Test
     void reporte_conSumasNulasEnLaVista_noRevientaCon500() throws Exception {
-        // Un bloque sin información devuelve NULL en SUM: se traduce a cero en vez de dejar caer
-        // la petición entera, que es lo que pasaba antes.
+
         when(reporte.avanceDelMes("2026-09")).thenReturn(avanceMes(1, "8.7"));
         when(reporte.metaDelMes(2026, 9)).thenReturn(new ArrayList<>());
         when(reporte.meses()).thenReturn(List.<Object[]>of(new Object[]{"2026-09", null, null, null, 1}));

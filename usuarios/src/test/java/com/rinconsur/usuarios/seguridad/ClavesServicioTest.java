@@ -5,9 +5,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// Conviven dos formatos a propósito: las cuentas sembradas guardan sha256("RUT|clave") y las
-// nuevas guardan PBKDF2 con su sal. Si el servicio dejara de aceptar el primero, nadie sembrado
-// podría entrar y el problema aparecería recién en la demo.
 @DisplayName("Claves y códigos temporales")
 class ClavesServicioTest {
 
@@ -31,7 +28,7 @@ class ClavesServicioTest {
 
     @Test
     void verificar_unHashLegadoSha256_aceptaLaClaveDeLaSemilla() {
-        // Es el formato que escribe la app Android: sha256("RUT|clave") en hexadecimal.
+
         String legado = "5d0e7c0e5a6f42a53b9f0f1d6c0f4a3e9c1d2b3a4c5d6e7f8091a2b3c4d5e6f7";
         String calculado = claves.hashLegado("15.234.871-1", "rincon2026");
 

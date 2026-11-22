@@ -19,8 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-// Lectura de los datos maestros. La app los pide para sus desplegables y el servicio de
-// medición los usa para validar códigos: nadie los escribe por API, vienen de la migración.
 @RestController
 @RequestMapping("/api")
 @Tag(name = "Catálogos", description = "Datos maestros de la tienda")

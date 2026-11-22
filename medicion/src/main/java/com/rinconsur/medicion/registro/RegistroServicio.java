@@ -13,8 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
-// El camino crítico del proyecto: cada toque escribe una fila. No consulta a otros servicios
-// ni espera a nadie, porque quien anota está de pie en el pasillo contando gente.
 @Service
 public class RegistroServicio {
 
@@ -50,8 +48,6 @@ public class RegistroServicio {
         return RegistroVista.de(registros.save(r));
     }
 
-    // Anular no borra: deja la marca, quién y por qué. El registro sigue en la base y deja de
-    // contar para los indicadores.
     @Transactional
     public RegistroVista anular(Integer idRegistro, Integer idUsuario, String motivo) {
         if (idUsuario == null) {

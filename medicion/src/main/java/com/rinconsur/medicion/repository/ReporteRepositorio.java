@@ -7,9 +7,6 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
-// El reporte se arma con las mismas vistas que los indicadores: el servicio no recalcula nada
-// por su cuenta, así la app y el reporte nunca muestran números distintos del mismo día.
-// Los nombres de rangos y compañías están en el servicio de catálogos: acá se agrupa por id.
 public interface ReporteRepositorio extends Repository<SesionObservacion, Integer> {
 
     @Query(value = "SELECT porcentaje FROM meta_conversion WHERE anio = :anio AND mes = :mes",

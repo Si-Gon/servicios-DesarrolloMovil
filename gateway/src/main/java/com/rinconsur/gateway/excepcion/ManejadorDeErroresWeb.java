@@ -15,9 +15,6 @@ import reactor.core.publisher.Mono;
 
 import java.nio.charset.StandardCharsets;
 
-// El gateway es reactivo: los errores no pasan por un @RestControllerAdvice, sino por el
-// manejador web. Este formatea el 404 de una ruta que no tiene dueño con el mismo cuerpo que el
-// resto de la API. Va antes que el manejador por defecto de Spring.
 @Component
 @Order(-2)
 public class ManejadorDeErroresWeb implements ErrorWebExceptionHandler {

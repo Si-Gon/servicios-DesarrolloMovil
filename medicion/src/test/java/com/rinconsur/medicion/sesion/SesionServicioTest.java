@@ -28,9 +28,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-// La máquina de estados de la sesión: programada → en curso → finalizada → validada o rechazada.
-// Cada paso exige el estado anterior y responde con el estado real, porque la pantalla pudo
-// haberse abierto hace diez minutos y el estado cambió mientras tanto.
 @DisplayName("Reglas de la sesión de observación")
 class SesionServicioTest {
 

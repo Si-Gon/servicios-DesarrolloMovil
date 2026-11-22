@@ -13,8 +13,6 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// El gateway es reactivo: los errores de ruteo no pasan por un controlador. Lo que se prueba acá
-// es lo mismo que ve el navegador: 404 con motivo, 503 con el servicio abajo y 500 sin rastros.
 @DisplayName("Errores del gateway")
 class ManejadoresDeErrorTest {
 

@@ -14,8 +14,6 @@ import java.util.Base64;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// El token es lo único que el gateway mira: si no lleva el perfil y el identificador, el
-// servicio de destino no puede decidir quién hace la acción.
 @DisplayName("Token de sesión")
 class JwtServicioTest {
 
@@ -74,7 +72,7 @@ class JwtServicioTest {
 
         assertThat(a).isNotBlank();
         assertThat(b).isNotBlank();
-        // Lo que importa: los dos son válidos con la misma clave.
+
         assertThat(Jwts.parser().verifyWith(llave).build().parseSignedClaims(a).getPayload().get("rol"))
             .isEqualTo("P-01");
     }

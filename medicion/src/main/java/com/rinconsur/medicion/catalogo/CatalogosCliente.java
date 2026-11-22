@@ -5,9 +5,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.List;
 
-// La única llamada entre servicios del proyecto, y es de lectura: medición pregunta por los
-// accesos y los bloques para validar que existan antes de escribir. La dirección la resuelve
-// Eureka por el nombre "catalogos"; no hay URL escrita a mano.
 @FeignClient(name = "catalogos")
 public interface CatalogosCliente {
 

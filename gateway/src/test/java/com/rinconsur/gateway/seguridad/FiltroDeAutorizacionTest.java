@@ -20,9 +20,6 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// El filtro es el único control real: el guardia de ruta del front es cosmético. Estas pruebas
-// son los cuatro casos que la pauta pide (público 200, sin token 401, rol equivocado 403, firma
-// manipulada 401) más lo que no se ve: las cabeceras que el servicio de destino da por ciertas.
 @DisplayName("Filtro de autorización del gateway")
 class FiltroDeAutorizacionTest {
 
@@ -157,7 +154,7 @@ class FiltroDeAutorizacionTest {
 
     @Test
     void filter_laFichaPropiaConCualquierPerfil_pasa() {
-        // GET /api/usuarios/{id} es "mi perfil": si se cerrara, la pantalla de perfil no carga.
+
         MockServerWebExchange intercambio =
             peticion("GET", "/api/usuarios/1", "Bearer " + token("P-04", 1));
 

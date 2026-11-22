@@ -21,7 +21,6 @@ public class ConteoIngreso {
     @Column(name = "id_conteo")
     private Integer id;
 
-    // Nulo = el bloque se cargó como total del local, sin repartir entre accesos.
     @Column(name = "id_acceso")
     private Integer idAcceso;
 

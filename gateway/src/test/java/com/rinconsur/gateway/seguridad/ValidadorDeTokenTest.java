@@ -13,12 +13,9 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// Un token malo tiene que ser un 401, nunca un 500 ni un 200: por eso el validador traduce
-// cualquier problema a vacío en vez de dejar escapar la excepción de la librería.
 @DisplayName("Validador de token del gateway")
 class ValidadorDeTokenTest {
 
-    // 32 bytes en base64: es el largo mínimo que exige HS256.
     private static final String CLAVE = Base64.getEncoder()
         .encodeToString("clave-de-prueba-de-32-bytes-abcdef".getBytes());
 
@@ -62,7 +59,7 @@ class ValidadorDeTokenTest {
     @Test
     void validar_unTokenConLaFirmaCambiada_devuelveVacio() {
         String valido = token(new Date(), new Date(System.currentTimeMillis() + 3_600_000), "P-01");
-        // Se cambia el último carácter de la firma: el contenido es el mismo, la firma no.
+
         String manipulado = valido.substring(0, valido.length() - 2)
             + (valido.endsWith("A") ? "B" : "A");
 

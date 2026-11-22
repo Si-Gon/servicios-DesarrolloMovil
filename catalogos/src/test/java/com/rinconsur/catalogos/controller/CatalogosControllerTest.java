@@ -27,8 +27,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Los datos maestros: la app pide los desplegables y medición valida códigos con ellos. Nada
-// se escribe por API, así que lo que hay que probar es que se lean completos y en orden.
 @DisplayName("API de catálogos")
 class CatalogosControllerTest {
 

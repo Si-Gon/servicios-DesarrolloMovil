@@ -38,8 +38,7 @@ public class AuthController {
     @Operation(summary = "Valida RUT y clave, y devuelve el token con el perfil dentro")
     public LoginRespuesta login(@Valid @RequestBody LoginPeticion peticion) {
         Usuario u = cuentas.autenticar(peticion.rut(), peticion.clave());
-        // Si la cuenta viene de una creación del administrador, el token sale igual pero con
-        // la marca: la app tiene que pedir clave nueva y pregunta antes de mostrar nada.
+
         return new LoginRespuesta(jwt.emitir(u), UsuarioVista.de(u));
     }
 

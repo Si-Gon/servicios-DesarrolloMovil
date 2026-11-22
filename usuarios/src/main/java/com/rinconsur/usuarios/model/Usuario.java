@@ -52,7 +52,6 @@ public class Usuario {
     @Column(length = 20)
     private String telefono;
 
-    // No viaja nunca en las respuestas: el hash se queda en el servicio.
     @JsonIgnore
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
@@ -70,7 +69,6 @@ public class Usuario {
     @Column(name = "foto")
     private byte[] foto;
 
-    // La pone MySQL con su DEFAULT CURRENT_TIMESTAMP: la entidad no la escribe.
     @Column(name = "fecha_creacion", insertable = false, updatable = false)
     private LocalDateTime fechaCreacion;
 

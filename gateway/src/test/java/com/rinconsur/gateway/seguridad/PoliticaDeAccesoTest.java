@@ -5,9 +5,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// La política de acceso es la tabla que se defiende en la presentación: qué se pide sin token y
-// qué exige el perfil de administración. Un error acá abre la puerta o la cierra para quien no
-// corresponde, y las dos cosas se notan recién en la demo.
 @DisplayName("Política de acceso del gateway")
 class PoliticaDeAccesoTest {
 
@@ -28,7 +25,7 @@ class PoliticaDeAccesoTest {
 
     @Test
     void esPublica_elPreflightDelNavegador_noExigeToken() {
-        // Sin esto el navegador no puede ni preguntar si la petición está permitida.
+
         assertThat(politica.esPublica("OPTIONS", "/api/sesiones")).isTrue();
     }
 
@@ -46,7 +43,7 @@ class PoliticaDeAccesoTest {
 
     @Test
     void esSoloAdministrador_laFichaDeUnaPersona_laPuedePedirCualquieraConSesion() {
-        // GET /api/usuarios/{id} es "mi perfil": cerrarlo rompe la pantalla de perfil.
+
         assertThat(politica.esSoloAdministrador("GET", "/api/usuarios/5")).isFalse();
     }
 

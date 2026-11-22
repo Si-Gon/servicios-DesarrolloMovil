@@ -12,8 +12,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.Date;
 
-// El token lleva el rol dentro: el gateway lo valida y los servicios de negocio leen el rol
-// sin tener que preguntarle nada a este servicio.
 @Service
 public class JwtServicio {
 

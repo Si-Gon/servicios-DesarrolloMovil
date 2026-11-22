@@ -5,9 +5,6 @@ import io.swagger.v3.oas.annotations.info.Info;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-// Puerta única de la aplicación: todo lo que la app móvil pide entra por acá (8090).
-// El documento de Swagger de este módulo apunta a los tres servicios de negocio, para que
-// quien evalúa abra una sola página y vea las tres APIs.
 @SpringBootApplication
 @OpenAPIDefinition(info = @Info(
     title = "Rincón Sur - Puerta de entrada",

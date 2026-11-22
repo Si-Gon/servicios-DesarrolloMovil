@@ -4,9 +4,6 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <!-- Padre del proyecto de servicios de Rincón Sur.
-         Aquí van solo las versiones y las dependencias que usan TODOS los módulos:
-         si se mete starter-web o jpa acá, el gateway y eureka dejan de arrancar. -->
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
@@ -108,10 +105,6 @@
             </plugins>
         </pluginManagement>
 
-        <!-- Cobertura de las pruebas: se mide lo que tiene reglas (servicio, controlador,
-             filtro) y no lo que es estructura. Los DTO, las entidades, los repositorios y las
-             clases de arranque no tienen lógica que probar: contarlos infla el número y no dice
-             nada de si el sistema funciona. -->
         <plugins>
             <plugin>
                 <groupId>org.jacoco</groupId>
@@ -119,10 +112,10 @@
                 <version>${jacoco.version}</version>
                 <configuration>
                     <excludes>
-                        <exclude>**/dto/**</exclude>
-                        <exclude>**/model/**</exclude>
-                        <exclude>**/repository/**</exclude>
-                        <exclude>**/*Application.class</exclude>
+                        <exclude>**/dto
+model
+repository
+*Application.class</exclude>
                         <exclude>**/catalogo/CatalogosCliente.class</exclude>
                     </excludes>
                 </configuration>

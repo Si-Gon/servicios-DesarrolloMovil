@@ -9,7 +9,6 @@ import java.util.Optional;
 
 public interface UsuarioRepositorio extends JpaRepository<Usuario, Integer> {
 
-    // El rol se trae en la misma consulta: sin esto, listar personas dispara una consulta por fila.
     @EntityGraph(attributePaths = "rol")
     List<Usuario> findAllByOrderByRolIdAscNombresAsc();
 

@@ -5,8 +5,6 @@ import io.swagger.v3.oas.annotations.info.Info;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-// Frontera de seguridad del sistema: es el único servicio que toca credenciales y datos
-// personales. Emite el token con el rol dentro, así los demás servicios no lo llaman para autorizar.
 @SpringBootApplication
 @OpenAPIDefinition(info = @Info(
     title = "Rincón Sur - API de Usuarios",

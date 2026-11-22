@@ -26,8 +26,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-// Cada toque escribe una fila: es el camino crítico y no puede depender de nada externo. Las
-// reglas son dos: la sesión tiene que estar en curso y solo anota quien la observa.
 @DisplayName("Registro de personas observadas")
 class RegistroServicioTest {
 
@@ -74,7 +72,7 @@ class RegistroServicioTest {
         assertThat(vista.id()).isEqualTo(99);
         ArgumentCaptor<RegistroObservacion> guardado = ArgumentCaptor.forClass(RegistroObservacion.class);
         verify(registros).save(guardado.capture());
-        // La hora es la del toque, no la del envío: un registro sin red puede llegar minutos después.
+
         assertThat(guardado.getValue().getFechaHora()).isEqualTo(anotado);
         assertThat(guardado.getValue().getAnulado()).isFalse();
     }

@@ -2,8 +2,6 @@ package com.rinconsur.medicion.excepcion;
 
 import org.springframework.http.HttpStatus;
 
-// Un solo tipo de error con fábricas por código: el controlador lanza una línea y el manejador
-// la traduce a {"motivo": "..."} con el estado que corresponde. No hay una clase por caso.
 public class ErrorDeNegocio extends RuntimeException {
 
     private final HttpStatus estado;

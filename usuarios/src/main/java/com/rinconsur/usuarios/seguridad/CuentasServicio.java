@@ -14,8 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
-// Las reglas de las cuentas viven acá y no en el controlador: el controlador solo traduce
-// HTTP, así la misma regla sirve para la app y para una prueba.
 @Service
 public class CuentasServicio {
 
@@ -57,7 +55,6 @@ public class CuentasServicio {
             .orElseThrow(() -> ErrorDeNegocio.noEncontrado("No existe una cuenta con ese identificador."));
     }
 
-    // El administrador crea la persona y recibe el código temporal para entregarlo en mano.
     @Transactional
     public UsuarioCreado crear(CrearUsuarioPeticion p) {
         String rut = ruts.normalizar(rutValido(p.rut()));
@@ -91,8 +88,6 @@ public class CuentasServicio {
         return new UsuarioCreado(UsuarioVista.de(guardado), codigo);
     }
 
-    // El cargo sale del perfil y del género: no se escribe a mano, así no hay dos cargos
-    // distintos para la misma persona ni un "vendedor" en una cuenta de supervisor.
     public static String cargoDe(String codigoRol, String genero, String nombres) {
         boolean femenino = !"M".equals(genero);
         return switch (codigoRol) {

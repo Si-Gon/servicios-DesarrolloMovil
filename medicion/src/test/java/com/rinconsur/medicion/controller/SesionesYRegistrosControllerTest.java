@@ -33,8 +33,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// El contrato que consume la app: el código de estado y el texto del motivo. Se prueba el
-// controlador solo, con los servicios simulados, pero con el consejo de excepciones real.
 @DisplayName("API de sesiones y registros")
 class SesionesYRegistrosControllerTest {
 

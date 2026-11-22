@@ -10,9 +10,6 @@ import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HexFormat;
 
-// Dos formatos conviven a propósito: las cuentas sembradas guardan sha256("RUT|clave"), que es
-// lo que usa la app desde la EA2, y las cuentas nuevas guardan PBKDF2 con su sal. El servicio
-// acepta los dos y no obliga a nadie a cambiar la clave para poder entrar.
 @Service
 public class ClavesServicio {
 
@@ -57,7 +54,6 @@ public class ClavesServicio {
         }
     }
 
-    // Código temporal legible: sin letras que se confundan al dictarlo (0/O, 1/I).
     public String codigoTemporal() {
         String alfabeto = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         StringBuilder sb = new StringBuilder();

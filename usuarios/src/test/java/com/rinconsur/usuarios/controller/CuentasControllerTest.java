@@ -32,9 +32,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Lo que ve la app: el código de estado y el texto de "motivo". Se arma el controlador solo, con
-// los servicios simulados y el consejo de excepciones real, así se prueba el contrato completo
-// sin levantar la base.
 @DisplayName("API de cuentas y login")
 class CuentasControllerTest {
 
@@ -57,8 +54,6 @@ class CuentasControllerTest {
             .build();
     }
 
-    // La cuenta completa: el controlador arma la vista a partir de ella y una entidad vacía
-    // reventaría en el rol nulo.
     private com.rinconsur.usuarios.model.Usuario cuentaCompleta() {
         Rol rol = new Rol();
         rol.setId(1);

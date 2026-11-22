@@ -12,9 +12,6 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// El contrato de error del servicio: siempre {"motivo": "..."} con tildes, y el estado que
-// corresponde. Sin esto, un 500 sale con el cuerpo por defecto de Spring y la app no puede
-// explicar nada al usuario.
 @DisplayName("Errores uniformes de catálogos")
 class ManejadorDeErroresTest {
 

@@ -25,8 +25,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-// Las reglas de las cuentas: quién entra, quién no, y qué se guarda cuando el administrador
-// crea a alguien. Se prueban sobre el servicio, que es donde viven, con el repositorio simulado.
 @DisplayName("Cuentas de la tienda")
 class CuentasServicioTest {
 
@@ -241,7 +239,7 @@ class CuentasServicioTest {
 
     @Test
     void cargoDe_sinGeneroDeclarado_caeEnLaFormaFemenina() {
-        // El género es obligatorio al crear; si faltara, se prefiere el femenino que inventar un cargo.
+
         assertThat(CuentasServicio.cargoDe("P-03", null, "Ana")).isEqualTo("Supervisora de piso");
     }
 

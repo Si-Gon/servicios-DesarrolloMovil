@@ -14,12 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
-// Las reglas de la sesión viven acá: el controlador solo traduce HTTP. Así la misma regla
-// sirve para la app, para Swagger y para una prueba.
 @Service
 public class SesionServicio {
 
-    // El caso pide un mínimo de treinta registros para aceptar una sesión como muestra.
     private static final int MINIMO_REGISTROS = 30;
 
     private final SesionRepositorio sesiones;
@@ -74,7 +71,6 @@ public class SesionServicio {
         return SesionVista.de(guardada, registros.countByIdSesionAndAnuladoFalse(id));
     }
 
-    // Al cerrar se revisa el mínimo del caso: una sesión con menos registros no es muestra.
     @Transactional
     public SesionVista cerrar(Integer id, Integer idObservador, LocalTime hora) {
         SesionObservacion s = buscar(id);
@@ -93,7 +89,6 @@ public class SesionServicio {
         return SesionVista.de(guardada, validos);
     }
 
-    // Un supervisor no valida su propia sesión: la regla está también en la tabla.
     @Transactional
     public SesionVista validar(Integer id, Integer idRevisor) {
         SesionObservacion s = buscar(id);
@@ -135,8 +130,6 @@ public class SesionServicio {
             .orElseThrow(() -> ErrorDeNegocio.noEncontrado("No existe una sesión con ese identificador."));
     }
 
-    // La sesión tiene que estar en el estado que la operación espera: si cambió entre que la
-    // pantalla se abrió y se tocó el botón, se avisa con el estado real.
     private void exigirEstado(SesionObservacion s, String esperado, String motivo) {
         if (!esperado.equalsIgnoreCase(s.getEstado().getNombre())) {
             throw ErrorDeNegocio.conflicto(motivo + " Ahora está en «" + s.getEstado().getNombre() + "».");
@@ -148,7 +141,6 @@ public class SesionServicio {
             .orElseThrow(() -> ErrorDeNegocio.invalido("Falta el estado «" + nombre + "» en la base."));
     }
 
-    // Código legible y único: S-000N, sin repetir el que ya está tomado.
     private String siguienteCodigo() {
         long siguiente = sesiones.count() + 1;
         String codigo;

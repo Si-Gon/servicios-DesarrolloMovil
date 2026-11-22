@@ -12,7 +12,6 @@ public interface SesionRepositorio extends JpaRepository<SesionObservacion, Inte
     @EntityGraph(attributePaths = "estado")
     List<SesionObservacion> findByFechaOrderByHoraInicioProgAsc(LocalDate fecha);
 
-    // Las que esperan revisión: cerradas por el observador y todavía sin validar.
     @EntityGraph(attributePaths = "estado")
     List<SesionObservacion> findByEstadoIdOrderByFechaAscHoraInicioProgAsc(Integer idEstado);
 

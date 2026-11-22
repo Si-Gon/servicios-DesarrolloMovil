@@ -29,8 +29,6 @@ public class ReporteController {
     public ReporteDto reporte(@PathVariable LocalDate fecha) {
         String periodo = String.format("%04d-%02d", fecha.getYear(), fecha.getMonthValue());
 
-        // Un mes sin cifras cargadas no puede mostrar meta ni perfil. En vez de una pantalla vacía
-        // se informa el último mes que sí tiene datos, y el reporte dice cuál es.
         if (reporte.avanceDelMes(periodo).stream().allMatch(f -> f[0] == null || ((Number) f[0]).intValue() == 0)) {
             String ultimo = reporte.ultimoMesConDatos();
             if (ultimo != null) periodo = ultimo;
@@ -67,8 +65,6 @@ public class ReporteController {
         );
     }
 
-    // Una vista devuelve nulos cuando un bloque no tiene información: se traducen a cero en vez
-    // de dejar caer la petición entera.
     private long largo(Object valor) {
         return valor == null ? 0L : ((Number) valor).longValue();
     }

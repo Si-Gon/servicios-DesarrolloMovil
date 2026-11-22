@@ -6,8 +6,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 
-// El caso completo en un servicio: las seis vistas cruzan conteos, sesiones y eventos, así que
-// separarlas obligaría a reconstruir ese cruce por HTTP o a duplicar filas.
 @SpringBootApplication
 @EnableFeignClients
 @OpenAPIDefinition(info = @Info(

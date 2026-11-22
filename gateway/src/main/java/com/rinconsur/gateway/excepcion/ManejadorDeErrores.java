@@ -9,8 +9,6 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.TimeoutException;
 
-// Cuando un servicio está abajo, Netty lanza un IOException y sin este manejador el front
-// recibe un 500 opaco. Con esto recibe 503 y un motivo que se puede mostrar.
 @RestControllerAdvice
 public class ManejadorDeErrores {
 

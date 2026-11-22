@@ -2,8 +2,6 @@ package com.rinconsur.usuarios.seguridad;
 
 import org.springframework.stereotype.Service;
 
-// Módulo 11: el mismo cálculo que hace la app, para que un RUT inventado no entre al sistema
-// y para no guardar dos veces la misma persona con el dígito cambiado.
 @Service
 public class RutServicio {
 
@@ -24,7 +22,7 @@ public class RutServicio {
         String limpio = rut.replace(".", "").replace(" ", "").toUpperCase();
         String cuerpo = limpio.substring(0, limpio.indexOf('-'));
         char dv = limpio.charAt(limpio.length() - 1);
-        // Formato con puntos, que es como se ve en la app.
+
         String conPuntos = String.format("%,d", Long.parseLong(cuerpo)).replace(",", ".");
         return conPuntos + "-" + dv;
     }

@@ -11,8 +11,6 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
-// Los catálogos cambian poco: se guardan en memoria unos segundos para no preguntar en cada
-// registro. Si catálogos no responde, se dice y se sigue: la medición no se cae por un desplegable.
 @Service
 public class CatalogoServicio {
 
@@ -54,7 +52,6 @@ public class CatalogoServicio {
         return accesos;
     }
 
-    // El bloque no se elige a mano: se deduce de la hora de inicio de la sesión.
     public Integer bloqueDe(LocalTime horaInicio) {
         List<CatalogosCliente.BloqueDto> lista = bloques();
         if (lista.isEmpty()) {
@@ -72,7 +69,7 @@ public class CatalogoServicio {
     public void exigirAcceso(Integer idAcceso) {
         List<CatalogosCliente.AccesoDto> lista = accesos();
         if (lista.isEmpty()) {
-            return; // catálogos no respondió: no se bloquea la programación por eso
+            return;
         }
         boolean existe = lista.stream().anyMatch(a -> a.id().equals(idAcceso));
         if (!existe) {

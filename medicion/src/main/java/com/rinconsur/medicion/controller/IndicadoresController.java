@@ -44,8 +44,7 @@ public class IndicadoresController {
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta
     ) {
-        // Un rango abierto evita mandar parámetros nulos al SQL, que MySQL tipa de forma
-        // inconsistente según el driver.
+
         LocalDate inicio = desde == null ? LocalDate.of(1900, 1, 1) : desde;
         LocalDate fin = hasta == null ? LocalDate.of(2999, 12, 31) : hasta;
         List<Object[]> filas = indicadores.filaDelTipo(tipoDia, inicio, fin);
@@ -87,8 +86,6 @@ public class IndicadoresController {
         )).toList();
     }
 
-    // Cada fila del desglose: el acceso, sus ingresos y el tránsito, que es nulo cuando ningún
-    // bloque de esa puerta tiene medición (y el origen lo dice).
     private List<AccesoVista> aAccesos(List<Object[]> filas) {
         return filas.stream().map(f -> new AccesoVista(
             ((Number) f[0]).intValue(),
@@ -98,7 +95,6 @@ public class IndicadoresController {
         )).toList();
     }
 
-    // El agregado trae desde/hasta y después los mismos campos del día.
     private IndicadorDiaVista aVista(Object[] f) {
         return new IndicadorDiaVista(
             String.valueOf(f[0]), String.valueOf(f[1]), String.valueOf(f[2]),
@@ -109,11 +105,10 @@ public class IndicadoresController {
         );
     }
 
-    // La fila del día no trae rango: se usa la fecha pedida para los dos extremos.
     private IndicadorDiaVista aVistaDelDia(Object[] f, LocalDate fecha) {
         return new IndicadorDiaVista(
             fecha.toString(), fecha.toString(),
-            // La fila del día ya trae su fecha en la posición 0: se salta y se sigue desde tipo_dia.
+
             String.valueOf(f[1]),
             ((Number) f[2]).longValue(), ((Number) f[3]).longValue(),
             (BigDecimal) f[4], String.valueOf(f[5]), (BigDecimal) f[6], (BigDecimal) f[7],
