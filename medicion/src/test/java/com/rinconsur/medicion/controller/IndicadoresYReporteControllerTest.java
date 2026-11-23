@@ -262,4 +262,18 @@ class IndicadoresYReporteControllerTest {
             .andExpect(jsonPath("$.horas[0].transito").value(0))
             .andExpect(jsonPath("$.porRango[0].cantidad").value(0));
     }
+
+    @Test
+    @DisplayName("el rendimiento del personal lista a cada observador con su proporción de tránsito")
+    void personal_listaObservadores() throws Exception {
+        when(reporte.rendimientoDelPersonal()).thenReturn(List.<Object[]>of(
+            new Object[] { 5, "Tamara Rojas", 9L, 3L, 2L, 0L, 154L, 68L, java.time.LocalDate.of(2026, 11, 22) }
+        ));
+
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/indicadores/personal"))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].observador").value("Tamara Rojas"))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].registros").value(154))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].transito").value(68));
+    }
 }

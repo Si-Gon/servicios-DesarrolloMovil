@@ -74,4 +74,21 @@ public interface ReporteRepositorio extends Repository<SesionObservacion, Intege
         ORDER BY compras_otra_tienda DESC
         """, nativeQuery = true)
     List<Object[]> compras(@Param("periodo") String periodo);
+
+    @Query(value = """
+        SELECT s.id_observador, s.observador_nombre,
+               COUNT(DISTINCT s.id_sesion),
+               COUNT(DISTINCT CASE WHEN s.id_estado IN (3, 4) THEN s.id_sesion END),
+               COUNT(DISTINCT CASE WHEN s.id_estado = 4 THEN s.id_sesion END),
+               COUNT(DISTINCT CASE WHEN s.id_estado = 5 THEN s.id_sesion END),
+               COALESCE(SUM(CASE WHEN r.anulado = 0 THEN 1 ELSE 0 END), 0),
+               COALESCE(SUM(CASE WHEN r.anulado = 0 AND r.id_clasificacion = 1 THEN 1 ELSE 0 END), 0),
+               MAX(s.fecha)
+        FROM sesion_observacion s
+        LEFT JOIN registro_observacion r ON r.id_sesion = s.id_sesion
+        WHERE s.observador_nombre IS NOT NULL AND s.observador_nombre <> ''
+        GROUP BY s.id_observador, s.observador_nombre
+        ORDER BY 7 DESC
+        """, nativeQuery = true)
+    List<Object[]> rendimientoDelPersonal();
 }
