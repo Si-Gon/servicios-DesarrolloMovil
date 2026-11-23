@@ -109,7 +109,7 @@ class SesionesYRegistrosControllerTest {
     void programar_pasaElProgramadorDelTokenYDevuelve201() throws Exception {
         when(servicioSesiones.programar(any(), eq(3))).thenReturn(
             new SesionVista(1, "S-0008", 4, 4, LocalDate.of(2026, 9, 16),
-                LocalTime.of(10, 0), LocalTime.of(11, 0), "Programada", "Tamara Rojas", 5, 0));
+                LocalTime.of(10, 0), LocalTime.of(11, 0), "Programada", "Tamara Rojas", 5, null, null, 0));
 
         mvc.perform(post("/api/sesiones")
                 .header("X-Usuario-Id", "3")
@@ -152,7 +152,7 @@ class SesionesYRegistrosControllerTest {
     void iniciar_sinCuerpo_usaLaHoraActualYDevuelveLaSesion() throws Exception {
         when(servicioSesiones.iniciar(eq(1), eq(5), any())).thenReturn(
             new SesionVista(1, "S-0001", 4, 4, LocalDate.of(2026, 9, 15),
-                LocalTime.of(10, 0), LocalTime.of(11, 0), "En curso", "Tamara Rojas", 5, 0));
+                LocalTime.of(10, 0), LocalTime.of(11, 0), "En curso", "Tamara Rojas", 5, null, null, 0));
 
         mvc.perform(patch("/api/sesiones/1/iniciar").header("X-Usuario-Id", "5"))
             .andExpect(status().isOk())
