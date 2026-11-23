@@ -1,6 +1,7 @@
 package com.rinconsur.medicion.controller;
 
-import com.rinconsur.medicion.dto.PersonalVista;
+import com.rinconsur.medicion.dto.PersonalVista;
+import com.rinconsur.medicion.dto.SupervisorVista;
 import com.rinconsur.medicion.dto.ReporteDto;
 import com.rinconsur.medicion.repository.ReporteRepositorio;
 import io.swagger.v3.oas.annotations.Operation;
@@ -25,6 +26,12 @@ public class ReporteController {
         this.reporte = reporte;
     }
 
+    @GetMapping("/supervisores")
+    @Operation(summary = "Rendimiento de cada supervisor: sesiones programadas, pendientes, validadas y rechazadas")
+    public List<SupervisorVista> supervisores() {
+        return reporte.rendimientoDeSupervisores().stream().map(SupervisorVista::de).toList();
+    }
+
     @GetMapping("/personal")
     @Operation(summary = "Rendimiento de cada observador: sesiones, registros y proporción de tránsito")
     public List<PersonalVista> personal() {

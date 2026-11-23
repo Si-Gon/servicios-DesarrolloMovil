@@ -91,4 +91,23 @@ public interface ReporteRepositorio extends Repository<SesionObservacion, Intege
         ORDER BY 7 DESC
         """, nativeQuery = true)
     List<Object[]> rendimientoDelPersonal();
+
+    @Query(value = """
+        SELECT x.id, SUM(x.programadas), SUM(x.pendientes), SUM(x.validadas), SUM(x.rechazadas)
+        FROM (
+            SELECT id_programador AS id, 1 AS programadas,
+                   CASE WHEN id_estado IN (1, 2, 3) THEN 1 ELSE 0 END AS pendientes,
+                   0 AS validadas, 0 AS rechazadas
+            FROM sesion_observacion
+            UNION ALL
+            SELECT id_revisor, 0, 0,
+                   CASE WHEN id_estado = 4 THEN 1 ELSE 0 END,
+                   CASE WHEN id_estado = 5 THEN 1 ELSE 0 END
+            FROM sesion_observacion
+            WHERE id_revisor IS NOT NULL
+        ) x
+        GROUP BY x.id
+        ORDER BY 4 DESC, 2 DESC
+        """, nativeQuery = true)
+    List<Object[]> rendimientoDeSupervisores();
 }
