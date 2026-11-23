@@ -1,6 +1,7 @@
 package com.rinconsur.medicion.sesion;
 
 import com.rinconsur.medicion.catalogo.CatalogoServicio;
+import com.rinconsur.medicion.dto.EditarSesionPeticion;
 import com.rinconsur.medicion.dto.ProgramarSesionPeticion;
 import com.rinconsur.medicion.dto.SesionVista;
 import com.rinconsur.medicion.excepcion.ErrorDeNegocio;
@@ -56,6 +57,40 @@ public class SesionServicio {
         s.setEstado(estado("Programada"));
         SesionObservacion guardada = sesiones.save(s);
         return SesionVista.de(guardada, 0);
+    }
+
+    @Transactional
+    public SesionVista editar(Integer id, EditarSesionPeticion peticion, Integer idUsuario) {
+        SesionObservacion s = buscar(id);
+        exigirEstado(s, "Programada", "Solo se edita una sesión programada.");
+        if (idUsuario != null && !idUsuario.equals(s.getIdProgramador())) {
+            throw ErrorDeNegocio.prohibido("Solo quien programó la sesión puede cambiarla.");
+        }
+        if (!peticion.horaFin().isAfter(peticion.horaInicio())) {
+            throw ErrorDeNegocio.invalido("La hora de término tiene que ser posterior a la de inicio.");
+        }
+        long minutos = java.time.Duration.between(peticion.horaInicio(), peticion.horaFin()).toMinutes();
+        if (minutos < 30 || minutos > 60) {
+            throw ErrorDeNegocio.invalido("La sesión debe durar entre 30 y 60 minutos.");
+        }
+        catalogo.exigirAcceso(peticion.idAcceso());
+        boolean cruza = sesiones.findByFechaOrderByHoraInicioProgAsc(s.getFecha()).stream()
+            .filter(otra -> !otra.getId().equals(s.getId()))
+            .anyMatch(otra -> (otra.getIdAcceso().equals(peticion.idAcceso())
+                    || otra.getIdObservador().equals(peticion.idObservador()))
+                && otra.getHoraInicioProg().isBefore(peticion.horaFin())
+                && otra.getHoraFinProg().isAfter(peticion.horaInicio()));
+        if (cruza) {
+            throw ErrorDeNegocio.conflicto("Ese horario se cruza con otra sesión del mismo acceso u observador.");
+        }
+        s.setIdAcceso(peticion.idAcceso());
+        s.setHoraInicioProg(peticion.horaInicio());
+        s.setHoraFinProg(peticion.horaFin());
+        s.setIdBloque(catalogo.bloqueDe(peticion.horaInicio()));
+        s.setIdObservador(peticion.idObservador());
+        s.setObservadorNombre(peticion.observadorNombre());
+        SesionObservacion guardada = sesiones.save(s);
+        return SesionVista.de(guardada, registros.countByIdSesionAndAnuladoFalse(id));
     }
 
     @Transactional

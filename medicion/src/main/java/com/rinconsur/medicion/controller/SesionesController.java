@@ -1,5 +1,6 @@
 package com.rinconsur.medicion.controller;
 
+import com.rinconsur.medicion.dto.EditarSesionPeticion;
 import com.rinconsur.medicion.dto.HoraPeticion;
 import com.rinconsur.medicion.dto.ProgramarSesionPeticion;
 import com.rinconsur.medicion.dto.RechazoPeticion;
@@ -76,6 +77,14 @@ public class SesionesController {
     public SesionVista programar(@Valid @RequestBody ProgramarSesionPeticion peticion,
                                  @RequestHeader(value = "X-Usuario-Id", required = false) Integer idUsuario) {
         return servicio.programar(peticion, idUsuario);
+    }
+
+    @PatchMapping("/{id}")
+    @Operation(summary = "Cambia el acceso, el horario o el observador de una sesión programada")
+    public SesionVista editar(@PathVariable Integer id,
+                              @Valid @RequestBody EditarSesionPeticion peticion,
+                              @RequestHeader(value = "X-Usuario-Id", required = false) Integer idUsuario) {
+        return servicio.editar(id, peticion, idUsuario);
     }
 
     @PatchMapping("/{id}/iniciar")

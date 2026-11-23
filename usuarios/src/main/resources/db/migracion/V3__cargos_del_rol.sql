@@ -1,0 +1,10 @@
+UPDATE usuario SET cargo = 'Supervisora de piso' WHERE id_rol = 3 AND genero = 'F';
+UPDATE usuario SET cargo = 'Supervisor de piso' WHERE id_rol = 3 AND genero = 'M';
+UPDATE usuario SET cargo = 'Colaboradora observadora' WHERE id_rol = 4 AND genero = 'F';
+UPDATE usuario SET cargo = 'Colaborador observador' WHERE id_rol = 4 AND genero = 'M';
+UPDATE usuario SET cargo = 'Jefa de tienda' WHERE id_rol = 1 AND genero = 'F';
+UPDATE usuario SET cargo = 'Jefe de tienda' WHERE id_rol = 1 AND genero = 'M';
+UPDATE usuario SET cargo = 'Subgerenta comercial' WHERE id_rol = 2 AND genero = 'F';
+UPDATE usuario SET cargo = 'Subgerente comercial' WHERE id_rol = 2 AND genero = 'M';
+UPDATE usuario SET cargo = 'Administradora' WHERE id_rol = 5 AND genero = 'F';
+UPDATE usuario SET cargo = 'Administrador' WHERE id_rol = 5 AND genero = 'M';

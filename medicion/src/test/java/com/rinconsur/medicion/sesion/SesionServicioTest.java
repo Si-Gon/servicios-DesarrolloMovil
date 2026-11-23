@@ -1,6 +1,7 @@
 package com.rinconsur.medicion.sesion;
 
 import com.rinconsur.medicion.catalogo.CatalogoServicio;
+import com.rinconsur.medicion.dto.EditarSesionPeticion;
 import com.rinconsur.medicion.dto.ProgramarSesionPeticion;
 import com.rinconsur.medicion.dto.SesionVista;
 import com.rinconsur.medicion.excepcion.ErrorDeNegocio;
@@ -16,6 +17,7 @@ import org.mockito.ArgumentCaptor;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,6 +29,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.anyInt;
 
 @DisplayName("Reglas de la sesión de observación")
 class SesionServicioTest {
@@ -296,5 +299,68 @@ class SesionServicioTest {
         assertThatThrownBy(() -> servicio.programar(peticion(), 3))
             .isInstanceOf(ErrorDeNegocio.class)
             .hasMessageContaining("Falta el estado «Programada»");
+    }
+
+    @Test
+    @DisplayName("editar en condicion programada cambia horario y conserva el codigo")
+    void editar_enCondicionProgramada_conservaElCodigo() {
+        SesionObservacion s = sesion(9, "Programada", 5);
+        s.setIdProgramador(3);
+        when(sesiones.findById(9)).thenReturn(Optional.of(s));
+        when(sesiones.findByFechaOrderByHoraInicioProgAsc(s.getFecha())).thenReturn(List.of(s));
+        when(registros.countByIdSesionAndAnuladoFalse(9)).thenReturn(0L);
+
+        SesionVista vista = servicio.editar(9,
+            new EditarSesionPeticion(1, LocalTime.of(15, 0), LocalTime.of(15, 45), 5, "Tamara Rojas"),
+            3);
+
+        assertThat(vista.codigo()).isEqualTo("S-009");
+        assertThat(s.getHoraInicioProg()).isEqualTo(LocalTime.of(15, 0));
+        assertThat(s.getHoraFinProg()).isEqualTo(LocalTime.of(15, 45));
+        assertThat(s.getIdAcceso()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("editar en condicion en curso no se permite")
+    void editar_enCondicionEnCurso_noSePermite() {
+        SesionObservacion s = sesion(9, "En curso", 5);
+        when(sesiones.findById(9)).thenReturn(Optional.of(s));
+
+        assertThatThrownBy(() -> servicio.editar(9,
+            new EditarSesionPeticion(1, LocalTime.of(15, 0), LocalTime.of(15, 45), 5, "Tamara Rojas"), 3))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("programada");
+        verify(sesiones, never()).save(any(SesionObservacion.class));
+    }
+
+    @Test
+    @DisplayName("editar en condicion duracion fuera de rango no se permite")
+    void editar_enCondicionDuracionCorta_noSePermite() {
+        SesionObservacion s = sesion(9, "Programada", 5);
+        s.setIdProgramador(3);
+        when(sesiones.findById(9)).thenReturn(Optional.of(s));
+
+        assertThatThrownBy(() -> servicio.editar(9,
+            new EditarSesionPeticion(1, LocalTime.of(15, 0), LocalTime.of(15, 20), 5, "Tamara Rojas"), 3))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("30 y 60");
+    }
+
+    @Test
+    @DisplayName("editar en condicion cruce con otra sesion no se permite")
+    void editar_enCondicionCruce_noSePermite() {
+        SesionObservacion s = sesion(9, "Programada", 5);
+        s.setIdProgramador(3);
+        SesionObservacion otra = sesion(10, "Programada", 6);
+        otra.setIdAcceso(1);
+        otra.setHoraInicioProg(LocalTime.of(15, 0));
+        otra.setHoraFinProg(LocalTime.of(16, 0));
+        when(sesiones.findById(9)).thenReturn(Optional.of(s));
+        when(sesiones.findByFechaOrderByHoraInicioProgAsc(s.getFecha())).thenReturn(List.of(s, otra));
+
+        assertThatThrownBy(() -> servicio.editar(9,
+            new EditarSesionPeticion(1, LocalTime.of(15, 10), LocalTime.of(15, 50), 5, "Tamara Rojas"), 3))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("se cruza");
     }
 }
