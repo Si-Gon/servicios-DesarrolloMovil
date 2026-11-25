@@ -13,6 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -131,6 +132,58 @@ class CuentasServicioTest {
         assertThat(lista.get(0).nombre()).isEqualTo("Carolina Soto");
         assertThat(lista.get(0).rol()).isEqualTo("P-01");
         assertThat(lista.get(0).correo()).isEqualTo("carolina@rinconsur.cl");
+    }
+
+    @Test
+    void cambiarClave_conUnaClaveValida_guardaElHashNuevoYQuitaElCambioPendiente() {
+        Usuario u = cuenta("P-04", true, "CODIGO24");
+        u.setDebeCambiarClave(Boolean.TRUE);
+        u.setCodigoVence(LocalDateTime.now().plusDays(3));
+        when(usuarios.findByRut("15.234.871-1")).thenReturn(Optional.of(u));
+
+        servicio.cambiarClave("15.234.871-1", "Lucas2026");
+
+        assertThat(claves.verificar("15.234.871-1", "Lucas2026", u.getPasswordHash())).isTrue();
+        assertThat(claves.verificar("15.234.871-1", "CODIGO24", u.getPasswordHash())).isFalse();
+        assertThat(u.getDebeCambiarClave()).isFalse();
+        assertThat(u.getCodigoVence()).isNull();
+        verify(usuarios).save(u);
+    }
+
+    @Test
+    void cambiarClave_conUnaClaveCorta_laRechazaSinGuardar() {
+        Usuario u = cuenta("P-04", true, "CODIGO24");
+        when(usuarios.findByRut("15.234.871-1")).thenReturn(Optional.of(u));
+
+        assertThatThrownBy(() -> servicio.cambiarClave("15.234.871-1", "Ab1"))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("al menos 8 caracteres");
+
+        verify(usuarios, never()).save(any());
+    }
+
+    @Test
+    void cambiarClave_sinMayuscula_loDiceConSuMotivo() {
+        Usuario u = cuenta("P-04", true, "CODIGO24");
+        when(usuarios.findByRut("15.234.871-1")).thenReturn(Optional.of(u));
+
+        assertThatThrownBy(() -> servicio.cambiarClave("15.234.871-1", "lucas2026"))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("una mayúscula");
+
+        verify(usuarios, never()).save(any());
+    }
+
+    @Test
+    void cambiarClave_conLaCuentaDesactivada_laRechaza() {
+        when(usuarios.findByRut("15.234.871-1"))
+            .thenReturn(Optional.of(cuenta("P-04", false, "CODIGO24")));
+
+        assertThatThrownBy(() -> servicio.cambiarClave("15.234.871-1", "Lucas2026"))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("La cuenta está desactivada.");
+
+        verify(usuarios, never()).save(any());
     }
 
     private CrearUsuarioPeticion peticion(String genero, String rol) {

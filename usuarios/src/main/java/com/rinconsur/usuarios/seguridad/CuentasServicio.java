@@ -44,6 +44,39 @@ public class CuentasServicio {
         return u;
     }
 
+    @Transactional
+    public void cambiarClave(String rut, String claveNueva) {
+        Usuario u = usuarios.findByRut(rut)
+            .orElseThrow(() -> ErrorDeNegocio.noAutorizado("La sesión no corresponde a una cuenta válida."));
+        if (!Boolean.TRUE.equals(u.getActivo())) {
+            throw ErrorDeNegocio.prohibido("La cuenta está desactivada.");
+        }
+        String falta = problemaDeClave(claveNueva);
+        if (falta != null) {
+            throw ErrorDeNegocio.invalido(falta);
+        }
+        u.setPasswordHash(claves.hashear(u.getRut(), claveNueva));
+        u.setDebeCambiarClave(Boolean.FALSE);
+        u.setCodigoVence(null);
+        usuarios.save(u);
+    }
+
+    public static String problemaDeClave(String clave) {
+        if (clave == null || clave.length() < 8) {
+            return "La clave necesita al menos 8 caracteres.";
+        }
+        if (clave.chars().noneMatch(Character::isUpperCase)) {
+            return "La clave necesita una mayúscula.";
+        }
+        if (clave.chars().noneMatch(Character::isLowerCase)) {
+            return "La clave necesita una minúscula.";
+        }
+        if (clave.chars().noneMatch(Character::isDigit)) {
+            return "La clave necesita un número.";
+        }
+        return null;
+    }
+
     @Transactional(readOnly = true)
     public List<UsuarioVista> listar() {
         return usuarios.findAllByOrderByRolIdAscNombresAsc().stream().map(UsuarioVista::de).toList();

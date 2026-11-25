@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.Date;
+import java.util.Optional;
 
 @Service
 public class JwtServicio {
@@ -36,5 +37,18 @@ public class JwtServicio {
             .expiration(Date.from(ahora.plus(horas, ChronoUnit.HOURS)))
             .signWith(clave)
             .compact();
+    }
+
+    public Optional<String> rutDe(String token) {
+        try {
+            return Optional.ofNullable(Jwts.parser()
+                .verifyWith(clave)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getSubject());
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
     }
 }
