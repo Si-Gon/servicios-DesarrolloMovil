@@ -12,6 +12,8 @@ public interface TransaccionRepositorio extends JpaRepository<TransaccionBloque,
 
     List<TransaccionBloque> findByFechaOrderByIdBloqueAsc(LocalDate fecha);
 
+    void deleteByFecha(LocalDate fecha);
+
     @Query("SELECT COALESCE(SUM(t.cantidad), 0) FROM TransaccionBloque t WHERE t.fecha = :fecha")
     long totalDelDia(@Param("fecha") LocalDate fecha);
 }
