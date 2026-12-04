@@ -39,6 +39,12 @@ public class UsuariosController {
         return cuentas.listar();
     }
 
+    @GetMapping("/observadores")
+    @Operation(summary = "Los observadores activos, para asignar una sesión")
+    public List<UsuarioVista> observadores() {
+        return cuentas.observadores();
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "Una cuenta por su identificador")
     public UsuarioVista buscar(@PathVariable Integer id) {

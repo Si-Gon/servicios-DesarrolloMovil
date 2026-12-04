@@ -83,6 +83,11 @@ public class CuentasServicio {
     }
 
     @Transactional(readOnly = true)
+    public List<UsuarioVista> observadores() {
+        return usuarios.findByRolCodigoAndActivoTrueOrderByNombresAsc("P-04")
+            .stream().map(UsuarioVista::de).toList();
+    }
+
     public UsuarioVista buscar(Integer id) {
         return usuarios.findById(id).map(UsuarioVista::de)
             .orElseThrow(() -> ErrorDeNegocio.noEncontrado("No existe una cuenta con ese identificador."));

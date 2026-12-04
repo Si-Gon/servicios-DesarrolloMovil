@@ -12,13 +12,16 @@ public record UsuarioVista(
     String telefono,
     String genero,
     boolean activo,
-    boolean debeCambiarClave
+    boolean debeCambiarClave,
+    String nombres,
+    String apellidoPaterno
 ) {
     public static UsuarioVista de(Usuario u) {
         return new UsuarioVista(
             u.getId(), u.getRut(), u.nombreCompleto(), u.getCargo(), u.getRol().getCodigo(),
             u.getCorreo(), u.getTelefono(), u.getGenero(),
-            Boolean.TRUE.equals(u.getActivo()), Boolean.TRUE.equals(u.getDebeCambiarClave())
+            Boolean.TRUE.equals(u.getActivo()), Boolean.TRUE.equals(u.getDebeCambiarClave()),
+            u.getNombres(), u.getApellidoPaterno()
         );
     }
 }

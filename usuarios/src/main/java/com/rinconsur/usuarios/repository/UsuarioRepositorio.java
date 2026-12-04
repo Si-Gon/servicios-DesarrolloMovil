@@ -21,4 +21,7 @@ public interface UsuarioRepositorio extends JpaRepository<Usuario, Integer> {
     boolean existsByRut(String rut);
 
     boolean existsByCorreo(String correo);
+
+    @EntityGraph(attributePaths = "rol")
+    List<Usuario> findByRolCodigoAndActivoTrueOrderByNombresAsc(String codigo);
 }

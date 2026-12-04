@@ -75,7 +75,8 @@ class CuentasControllerTest {
 
     private UsuarioVista vista() {
         return new UsuarioVista(1, "15.234.871-1", "Carolina Soto", "Jefa de tienda",
-            "P-01", "carolina@rinconsur.cl", "+56912345678", "F", true, false);
+            "P-01", "carolina@rinconsur.cl", "+56912345678", "F", true, false,
+            "Carolina", "Soto");
     }
 
     @Test
