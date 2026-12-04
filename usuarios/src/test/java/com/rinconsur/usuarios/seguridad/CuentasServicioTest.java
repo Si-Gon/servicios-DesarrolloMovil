@@ -1,6 +1,7 @@
 package com.rinconsur.usuarios.seguridad;
 
 import com.rinconsur.usuarios.dto.CrearUsuarioPeticion;
+import com.rinconsur.usuarios.dto.EditarUsuarioPeticion;
 import com.rinconsur.usuarios.dto.UsuarioCreado;
 import com.rinconsur.usuarios.dto.UsuarioVista;
 import com.rinconsur.usuarios.excepcion.ErrorDeNegocio;
@@ -301,5 +302,84 @@ class CuentasServicioTest {
         assertThatThrownBy(() -> CuentasServicio.cargoDe("P-09", "F", "Ana"))
             .isInstanceOf(ErrorDeNegocio.class)
             .hasMessageContaining("El perfil indicado no existe.");
+    }
+
+    private Usuario cuenta(int id, String correo) {
+        Rol rol = new Rol();
+        rol.setId(4);
+        rol.setCodigo("P-04");
+        rol.setNombre("Observador");
+        Usuario u = new Usuario();
+        u.setId(id);
+        u.setRut("20.145.678-9");
+        u.setNombres("Felipe");
+        u.setApellidoPaterno("Ibarra");
+        u.setGenero("M");
+        u.setCargo("Colaborador observador");
+        u.setCorreo(correo);
+        u.setRol(rol);
+        u.setActivo(Boolean.TRUE);
+        return u;
+    }
+
+    @Test
+    @DisplayName("editar cambia los datos y recalcula el cargo")
+    void editar_actualizaLosDatosYElCargo() {
+        Usuario u = cuenta(6, "felipe@rinconsur.cl");
+        Rol nuevo = new Rol();
+        nuevo.setId(3);
+        nuevo.setCodigo("P-03");
+        nuevo.setNombre("Supervisor");
+        when(usuarios.findById(6)).thenReturn(Optional.of(u));
+        when(roles.findByCodigo("P-03")).thenReturn(Optional.of(nuevo));
+        when(usuarios.existsByCorreo("felipe@rinconsur.cl")).thenReturn(true);
+        when(usuarios.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UsuarioVista vista = servicio.editar(6, new EditarUsuarioPeticion(
+            "Felipe Andrés", "Ibarra", "Soto", "felipe@rinconsur.cl", "+56911112222", "M", "P-03", true));
+
+        assertThat(vista.nombres()).isEqualTo("Felipe Andrés");
+        assertThat(u.getCargo()).isEqualTo("Supervisor de piso");
+        assertThat(u.getApellidoMaterno()).isEqualTo("Soto");
+    }
+
+    @Test
+    @DisplayName("editar puede desactivar la cuenta")
+    void editar_desactivaLaCuenta() {
+        Usuario u = cuenta(6, "felipe@rinconsur.cl");
+        Rol mismo = u.getRol();
+        when(usuarios.findById(6)).thenReturn(Optional.of(u));
+        when(roles.findByCodigo("P-04")).thenReturn(Optional.of(mismo));
+        when(usuarios.existsByCorreo("felipe@rinconsur.cl")).thenReturn(true);
+        when(usuarios.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        servicio.editar(6, new EditarUsuarioPeticion(
+            "Felipe", "Ibarra", null, "felipe@rinconsur.cl", null, "M", "P-04", false));
+
+        assertThat(u.getActivo()).isFalse();
+    }
+
+    @Test
+    @DisplayName("editar no acepta el correo de otra cuenta")
+    void editar_rechazaElCorreoDeOtraCuenta() {
+        Usuario u = cuenta(6, "felipe@rinconsur.cl");
+        when(usuarios.findById(6)).thenReturn(Optional.of(u));
+        when(usuarios.existsByCorreo("otra@rinconsur.cl")).thenReturn(true);
+
+        assertThatThrownBy(() -> servicio.editar(6, new EditarUsuarioPeticion(
+            "Felipe", "Ibarra", null, "otra@rinconsur.cl", null, "M", "P-04", true)))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("Ya existe una cuenta con ese correo.");
+    }
+
+    @Test
+    @DisplayName("editar una cuenta que no existe avisa")
+    void editar_cuentaInexistente() {
+        when(usuarios.findById(99)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> servicio.editar(99, new EditarUsuarioPeticion(
+            "Nadie", "Nada", null, "nadie@rinconsur.cl", null, "F", "P-04", true)))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("No existe la cuenta 99.");
     }
 }

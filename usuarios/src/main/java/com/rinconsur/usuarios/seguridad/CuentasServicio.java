@@ -1,6 +1,7 @@
 package com.rinconsur.usuarios.seguridad;
 
 import com.rinconsur.usuarios.dto.CrearUsuarioPeticion;
+import com.rinconsur.usuarios.dto.EditarUsuarioPeticion;
 import com.rinconsur.usuarios.dto.UsuarioCreado;
 import com.rinconsur.usuarios.dto.UsuarioVista;
 import com.rinconsur.usuarios.excepcion.ErrorDeNegocio;
@@ -124,6 +125,29 @@ public class CuentasServicio {
 
         Usuario guardado = usuarios.save(u);
         return new UsuarioCreado(UsuarioVista.de(guardado), codigo);
+    }
+
+    public UsuarioVista editar(Integer id, EditarUsuarioPeticion p) {
+        Usuario u = usuarios.findById(id)
+            .orElseThrow(() -> ErrorDeNegocio.noEncontrado("No existe la cuenta " + id + "."));
+        if (usuarios.existsByCorreo(p.correo().trim()) && !p.correo().trim().equalsIgnoreCase(u.getCorreo())) {
+            throw ErrorDeNegocio.conflicto("Ya existe una cuenta con ese correo.");
+        }
+        Rol rol = roles.findByCodigo(p.rol())
+            .orElseThrow(() -> ErrorDeNegocio.invalido("El perfil indicado no existe."));
+        String genero = p.genero() == null ? u.getGenero() : p.genero();
+        u.setNombres(p.nombres().trim());
+        u.setApellidoPaterno(p.apellidoPaterno().trim());
+        u.setApellidoMaterno(p.apellidoMaterno() == null ? null : p.apellidoMaterno().trim());
+        u.setGenero(genero);
+        u.setCargo(cargoDe(rol.getCodigo(), genero, p.nombres().trim()));
+        u.setCorreo(p.correo().trim());
+        u.setTelefono(p.telefono());
+        u.setRol(rol);
+        if (p.activo() != null) {
+            u.setActivo(p.activo());
+        }
+        return UsuarioVista.de(usuarios.save(u));
     }
 
     public static String cargoDe(String codigoRol, String genero, String nombres) {

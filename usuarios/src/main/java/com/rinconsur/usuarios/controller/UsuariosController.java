@@ -1,6 +1,7 @@
 package com.rinconsur.usuarios.controller;
 
 import com.rinconsur.usuarios.dto.CrearUsuarioPeticion;
+import com.rinconsur.usuarios.dto.EditarUsuarioPeticion;
 import com.rinconsur.usuarios.dto.UsuarioCreado;
 import com.rinconsur.usuarios.dto.UsuarioVista;
 import com.rinconsur.usuarios.model.Rol;
@@ -12,6 +13,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -55,6 +57,13 @@ public class UsuariosController {
     @Operation(summary = "Los cinco perfiles del caso, con su código")
     public List<Rol> roles() {
         return roles.findAllByOrderByIdAsc();
+    }
+
+    @PatchMapping("/{id}")
+    @Operation(summary = "Corrige los datos de una cuenta o la desactiva")
+    public UsuarioVista editar(@PathVariable Integer id,
+                               @Valid @RequestBody EditarUsuarioPeticion peticion) {
+        return cuentas.editar(id, peticion);
     }
 
     @PostMapping
