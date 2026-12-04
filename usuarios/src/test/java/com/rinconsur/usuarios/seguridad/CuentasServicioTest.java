@@ -7,6 +7,7 @@ import com.rinconsur.usuarios.dto.UsuarioVista;
 import com.rinconsur.usuarios.excepcion.ErrorDeNegocio;
 import com.rinconsur.usuarios.model.Rol;
 import com.rinconsur.usuarios.model.Usuario;
+import com.rinconsur.usuarios.repository.RespuestaSeguridadRepositorio;
 import com.rinconsur.usuarios.repository.RolRepositorio;
 import com.rinconsur.usuarios.repository.UsuarioRepositorio;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,6 +36,7 @@ class CuentasServicioTest {
     private CuentasServicio servicio;
     private ClavesServicio claves;
     private RutServicio ruts;
+    private RespuestaSeguridadRepositorio respuestas;
 
     @BeforeEach
     void preparar() {
@@ -42,7 +44,8 @@ class CuentasServicioTest {
         roles = mock(RolRepositorio.class);
         claves = new ClavesServicio();
         ruts = new RutServicio();
-        servicio = new CuentasServicio(usuarios, roles, claves, ruts);
+        respuestas = mock(RespuestaSeguridadRepositorio.class);
+        servicio = new CuentasServicio(usuarios, roles, claves, ruts, respuestas);
     }
 
     private Usuario cuenta(String rol, boolean activo, String clave) {

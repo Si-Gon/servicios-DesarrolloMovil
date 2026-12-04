@@ -15,6 +15,8 @@ public interface UsuarioRepositorio extends JpaRepository<Usuario, Integer> {
     @EntityGraph(attributePaths = "rol")
     Optional<Usuario> findByRut(String rut);
 
+    List<Usuario> findByActivoTrueOrderByNombresAsc();
+
     @EntityGraph(attributePaths = "rol")
     Optional<Usuario> findById(Integer id);
 

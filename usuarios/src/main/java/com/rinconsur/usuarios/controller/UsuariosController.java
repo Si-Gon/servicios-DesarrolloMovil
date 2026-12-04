@@ -41,6 +41,12 @@ public class UsuariosController {
         return cuentas.listar();
     }
 
+    @GetMapping("/padron")
+    @Operation(summary = "Las personas activas de la tienda, para que todos los equipos vean lo mismo")
+    public List<UsuarioVista> padron() {
+        return cuentas.padron();
+    }
+
     @GetMapping("/observadores")
     @Operation(summary = "Los observadores activos, para asignar una sesión")
     public List<UsuarioVista> observadores() {

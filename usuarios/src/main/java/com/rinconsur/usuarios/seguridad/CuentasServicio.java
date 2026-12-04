@@ -1,6 +1,10 @@
 package com.rinconsur.usuarios.seguridad;
 
 import com.rinconsur.usuarios.dto.CrearUsuarioPeticion;
+import com.rinconsur.usuarios.repository.RespuestaSeguridadRepositorio;
+import com.rinconsur.usuarios.model.RespuestaSeguridad;
+import com.rinconsur.usuarios.dto.RecuperarPeticion;
+import com.rinconsur.usuarios.dto.PreguntasUsuarioPeticion;
 import com.rinconsur.usuarios.dto.EditarUsuarioPeticion;
 import com.rinconsur.usuarios.dto.UsuarioCreado;
 import com.rinconsur.usuarios.dto.UsuarioVista;
@@ -22,13 +26,16 @@ public class CuentasServicio {
     private final RolRepositorio roles;
     private final ClavesServicio claves;
     private final RutServicio ruts;
+    private final RespuestaSeguridadRepositorio respuestas;
 
     public CuentasServicio(UsuarioRepositorio usuarios, RolRepositorio roles,
-                           ClavesServicio claves, RutServicio ruts) {
+                           ClavesServicio claves, RutServicio ruts,
+                           RespuestaSeguridadRepositorio respuestas) {
         this.usuarios = usuarios;
         this.roles = roles;
         this.claves = claves;
         this.ruts = ruts;
+        this.respuestas = respuestas;
     }
 
     @Transactional(readOnly = true)
@@ -62,6 +69,77 @@ public class CuentasServicio {
         usuarios.save(u);
     }
 
+    @Transactional
+    public void guardarRespuestas(String rut, List<PreguntasUsuarioPeticion.Respuesta> lista) {
+        Usuario u = usuarios.findByRut(ruts.normalizar(rutValido(rut)))
+            .orElseThrow(() -> ErrorDeNegocio.noEncontrado("No existe una cuenta con ese RUT."));
+        respuestas.deleteByIdUsuario(u.getId());
+        for (PreguntasUsuarioPeticion.Respuesta r : lista) {
+            RespuestaSeguridad fila = new RespuestaSeguridad();
+            fila.setIdUsuario(u.getId());
+            fila.setIdPregunta(r.idPregunta());
+            fila.setRespuestaHash(claves.hashear(u.getRut(), normalizarRespuesta(r.respuesta())));
+            respuestas.save(fila);
+        }
+    }
+
+    @Transactional
+    public void guardarRespuestasPorId(Integer idUsuario, List<PreguntasUsuarioPeticion.Respuesta> lista) {
+        Usuario u = usuarios.findById(idUsuario)
+            .orElseThrow(() -> ErrorDeNegocio.noEncontrado("No existe la cuenta " + idUsuario + "."));
+        respuestas.deleteByIdUsuario(u.getId());
+        for (PreguntasUsuarioPeticion.Respuesta r : lista) {
+            RespuestaSeguridad fila = new RespuestaSeguridad();
+            fila.setIdUsuario(u.getId());
+            fila.setIdPregunta(r.idPregunta());
+            fila.setRespuestaHash(claves.hashear(u.getRut(), normalizarRespuesta(r.respuesta())));
+            respuestas.save(fila);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<Integer> preguntasDe(String rut) {
+        return usuarios.findByRut(ruts.normalizar(rutValido(rut)))
+            .map(u -> respuestas.findByIdUsuario(u.getId()).stream()
+                .map(RespuestaSeguridad::getIdPregunta).sorted().toList())
+            .orElse(List.of());
+    }
+
+    @Transactional
+    public void recuperar(RecuperarPeticion peticion) {
+        String rut = ruts.normalizar(rutValido(peticion.rut()));
+        Usuario u = usuarios.findByRut(rut)
+            .orElseThrow(() -> ErrorDeNegocio.noAutorizado("Las respuestas no coinciden con la cuenta."));
+        if (!Boolean.TRUE.equals(u.getActivo())) {
+            throw ErrorDeNegocio.prohibido("La cuenta está desactivada.");
+        }
+        var guardadas = respuestas.findByIdUsuario(u.getId());
+        if (guardadas.isEmpty()) {
+            throw ErrorDeNegocio.invalido("La cuenta todavía no tiene preguntas de seguridad.");
+        }
+        for (RecuperarPeticion.Respuesta dada : peticion.respuestas()) {
+            var guardada = guardadas.stream()
+                .filter(g -> g.getIdPregunta().equals(dada.idPregunta()))
+                .findFirst()
+                .orElseThrow(() -> ErrorDeNegocio.noAutorizado("Las respuestas no coinciden con la cuenta."));
+            if (!claves.verificar(u.getRut(), normalizarRespuesta(dada.respuesta()), guardada.getRespuestaHash())) {
+                throw ErrorDeNegocio.noAutorizado("Las respuestas no coinciden con la cuenta.");
+            }
+        }
+        String falta = problemaDeClave(peticion.claveNueva());
+        if (falta != null) {
+            throw ErrorDeNegocio.invalido(falta);
+        }
+        u.setPasswordHash(claves.hashear(u.getRut(), peticion.claveNueva()));
+        u.setDebeCambiarClave(Boolean.FALSE);
+        u.setCodigoVence(null);
+        usuarios.save(u);
+    }
+
+    private String normalizarRespuesta(String texto) {
+        return texto == null ? "" : texto.trim().toLowerCase();
+    }
+
     public static String problemaDeClave(String clave) {
         if (clave == null || clave.length() < 8) {
             return "La clave necesita al menos 8 caracteres.";
@@ -84,6 +162,10 @@ public class CuentasServicio {
     }
 
     @Transactional(readOnly = true)
+    public List<UsuarioVista> padron() {
+        return usuarios.findByActivoTrueOrderByNombresAsc().stream().map(UsuarioVista::de).toList();
+    }
+
     public List<UsuarioVista> observadores() {
         return usuarios.findByRolCodigoAndActivoTrueOrderByNombresAsc("P-04")
             .stream().map(UsuarioVista::de).toList();

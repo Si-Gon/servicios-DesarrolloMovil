@@ -2,6 +2,8 @@ package com.rinconsur.usuarios.controller;
 
 import com.rinconsur.usuarios.dto.CambioClavePeticion;
 import com.rinconsur.usuarios.dto.LoginPeticion;
+import com.rinconsur.usuarios.dto.RecuperarPeticion;
+import com.rinconsur.usuarios.dto.PreguntasUsuarioPeticion;
 import com.rinconsur.usuarios.dto.LoginRespuesta;
 import com.rinconsur.usuarios.dto.UsuarioVista;
 import com.rinconsur.usuarios.excepcion.ErrorDeNegocio;
@@ -15,6 +17,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -53,6 +56,27 @@ public class AuthController {
     @Operation(summary = "Preguntas de seguridad activas para el primer acceso")
     public List<PreguntaSeguridad> preguntas() {
         return preguntas.findByActivaTrueOrderByIdAsc();
+    }
+
+    @PutMapping("/preguntas")
+    @Operation(summary = "Guarda las preguntas de seguridad de la cuenta")
+    public void guardarPreguntas(@Valid @RequestBody PreguntasUsuarioPeticion peticion,
+                                 @RequestHeader("Authorization") String autorizacion) {
+        String rut = jwt.rutDe(autorizacion.replace("Bearer", "").trim())
+            .orElseThrow(() -> ErrorDeNegocio.noAutorizado("Tu sesión expiró."));
+        cuentas.guardarRespuestas(rut, peticion.respuestas());
+    }
+
+    @GetMapping("/preguntas/{rut}")
+    @Operation(summary = "Las preguntas que eligió una cuenta")
+    public List<Integer> preguntasDe(@PathVariable String rut) {
+        return cuentas.preguntasDe(rut);
+    }
+
+    @PostMapping("/recuperar")
+    @Operation(summary = "Recupera la cuenta con las respuestas de seguridad")
+    public void recuperar(@Valid @RequestBody RecuperarPeticion peticion) {
+        cuentas.recuperar(peticion);
     }
 
     @PutMapping("/clave")
