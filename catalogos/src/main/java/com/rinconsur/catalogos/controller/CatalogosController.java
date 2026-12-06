@@ -13,7 +13,6 @@ import com.rinconsur.catalogos.repository.TipoCompaniaRepositorio;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -68,13 +67,5 @@ public class CatalogosController {
     @Operation(summary = "Solo, pareja, familia y grupo")
     public List<TipoCompania> companias() {
         return companias.findAllByOrderByIdAsc();
-    }
-
-    @GetMapping("/catalogos/accesos/{codigo}")
-    @Operation(summary = "Un acceso por su código (A1 a A4)")
-    public Acceso accesoPorCodigo(@PathVariable String codigo) {
-        return accesos.findByCodigo(codigo)
-            .orElseThrow(() -> com.rinconsur.catalogos.excepcion.ErrorDeNegocio
-                .noEncontrado("No existe un acceso con el código " + codigo + "."));
     }
 }

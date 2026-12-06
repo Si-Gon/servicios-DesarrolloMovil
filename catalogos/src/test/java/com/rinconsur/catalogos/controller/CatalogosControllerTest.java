@@ -122,21 +122,4 @@ class CatalogosControllerTest {
             .andExpect(jsonPath("$[0].nombre").value("Solo"));
     }
 
-    @Test
-    void accesoPorCodigo_conUnCodigoQueExiste_loDevuelve() throws Exception {
-        when(accesos.findByCodigo("A4")).thenReturn(Optional.of(acceso(4, "A4")));
-
-        mvc.perform(get("/api/catalogos/accesos/A4"))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.id").value(4));
-    }
-
-    @Test
-    void accesoPorCodigo_conUnCodigoQueNoExiste_responde404ConMotivo() throws Exception {
-        when(accesos.findByCodigo("A9")).thenReturn(Optional.empty());
-
-        mvc.perform(get("/api/catalogos/accesos/A9"))
-            .andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.motivo").value("No existe un acceso con el código A9."));
-    }
 }
