@@ -116,11 +116,31 @@ public class SesionServicio {
     }
 
     @Transactional
+    public void borrar(Integer id) {
+        SesionObservacion s = buscar(id);
+        exigirEstado(s, "Programada",
+            "Solo se elimina una sesión que no se ha iniciado. Si ya se ejecutó, recházala para dejar el motivo.");
+        long cargados = registros.countByIdSesionAndAnuladoFalse(id);
+        if (cargados > 0) {
+            throw ErrorDeNegocio.conflicto(
+                "La sesión ya tiene " + cargados + " registro(s) cargados; no se puede eliminar.");
+        }
+        sesiones.delete(s);
+    }
+
+    @Transactional
     public SesionVista iniciar(Integer id, Integer idObservador, LocalTime hora) {
         SesionObservacion s = buscar(id);
         exigirEstado(s, "Programada", "Solo se inicia una sesión programada.");
         if (idObservador != null && !idObservador.equals(s.getIdObservador())) {
             throw ErrorDeNegocio.prohibido("Esta sesión está asignada a otra persona.");
+        }
+        Integer idEstadoEnCurso = estado("En curso").getId();
+        boolean yaTieneOtra = sesiones.findByEstadoIdOrderByFechaAscHoraInicioProgAsc(idEstadoEnCurso).stream()
+            .anyMatch(otra -> !otra.getId().equals(id) && otra.getIdObservador().equals(s.getIdObservador()));
+        if (yaTieneOtra) {
+            throw ErrorDeNegocio.conflicto(
+                "Esta persona ya tiene una sesión en curso. Ciérrala antes de iniciar otra.");
         }
         s.setEstado(estado("En curso"));
         s.setInicioReal(LocalDateTime.of(s.getFecha(), hora));

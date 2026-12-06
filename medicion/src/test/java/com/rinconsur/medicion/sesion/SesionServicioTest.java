@@ -56,6 +56,7 @@ class SesionServicioTest {
         when(estados.findByNombre("Validada")).thenReturn(Optional.of(estado(4, "Validada")));
         when(estados.findByNombre("Rechazada")).thenReturn(Optional.of(estado(5, "Rechazada")));
         when(sesiones.save(any(SesionObservacion.class))).thenAnswer(i -> i.getArgument(0));
+        when(sesiones.findByEstadoIdOrderByFechaAscHoraInicioProgAsc(anyInt())).thenReturn(List.of());
         when(sesiones.count()).thenReturn(7L);
         when(sesiones.existsByCodigo(anyString())).thenReturn(false);
     }
@@ -364,5 +365,51 @@ class SesionServicioTest {
             new EditarSesionPeticion(1, LocalTime.of(15, 10), LocalTime.of(15, 50), 5, "Tamara Rojas"), 3))
             .isInstanceOf(ErrorDeNegocio.class)
             .hasMessageContaining("se cruza");
+    }
+
+    @Test
+    void borrar_unaProgramadaSinRegistros_laElimina() {
+        when(sesiones.findById(1)).thenReturn(Optional.of(sesion(1, "Programada", 5)));
+        when(registros.countByIdSesionAndAnuladoFalse(1)).thenReturn(0L);
+
+        servicio.borrar(1);
+
+        verify(sesiones).delete(any(SesionObservacion.class));
+    }
+
+    @Test
+    void borrar_unaSesionConRegistros_noLaDeja() {
+        when(sesiones.findById(1)).thenReturn(Optional.of(sesion(1, "Programada", 5)));
+        when(registros.countByIdSesionAndAnuladoFalse(1)).thenReturn(12L);
+
+        assertThatThrownBy(() -> servicio.borrar(1))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("12 registro");
+
+        verify(sesiones, never()).delete(any(SesionObservacion.class));
+    }
+
+    @Test
+    void borrar_unaSesionYaIniciada_pideRechazarla() {
+        when(sesiones.findById(1)).thenReturn(Optional.of(sesion(1, "En curso", 5)));
+
+        assertThatThrownBy(() -> servicio.borrar(1))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("no se ha iniciado");
+
+        verify(sesiones, never()).delete(any(SesionObservacion.class));
+    }
+
+    @Test
+    void iniciar_conOtraSesionEnCursoDeLaMismaPersona_avisa() {
+        when(sesiones.findById(1)).thenReturn(Optional.of(sesion(1, "Programada", 5)));
+        when(sesiones.findByEstadoIdOrderByFechaAscHoraInicioProgAsc(2))
+            .thenReturn(List.of(sesion(2, "En curso", 5)));
+
+        assertThatThrownBy(() -> servicio.iniciar(1, 5, LocalTime.of(10, 7)))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("ya tiene una sesión en curso");
+
+        verify(sesiones, never()).save(any(SesionObservacion.class));
     }
 }

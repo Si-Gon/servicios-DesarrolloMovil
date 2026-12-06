@@ -9,7 +9,7 @@ import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -48,13 +48,11 @@ public class EventoController {
         return servicio.registrar(peticion, idUsuario);
     }
 
-    @PatchMapping("/{codigo}/anular")
-    @Operation(summary = "Anula un evento con su motivo; no lo borra")
+    @DeleteMapping("/{codigo}")
+    @Operation(summary = "Anula un evento con su motivo; la fila y su historial se conservan")
     public EventoVista anular(@PathVariable String codigo,
-                              @RequestBody MotivoPeticion peticion,
+                              @RequestParam String motivo,
                               @RequestHeader(value = "X-Usuario-Id", required = false) Integer idUsuario) {
-        return servicio.anular(codigo, peticion.motivo(), idUsuario);
+        return servicio.anular(codigo, motivo, idUsuario);
     }
-
-    public record MotivoPeticion(String motivo) { }
 }
