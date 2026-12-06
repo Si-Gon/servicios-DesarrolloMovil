@@ -24,13 +24,34 @@ public class SesionServicio {
     private final RegistroRepositorio registros;
     private final EstadoSesionRepositorio estados;
     private final CatalogoServicio catalogo;
+    private final java.time.Clock reloj;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public SesionServicio(SesionRepositorio sesiones, RegistroRepositorio registros,
                           EstadoSesionRepositorio estados, CatalogoServicio catalogo) {
+        this(sesiones, registros, estados, catalogo, java.time.Clock.systemDefaultZone());
+    }
+
+    public SesionServicio(SesionRepositorio sesiones, RegistroRepositorio registros,
+                          EstadoSesionRepositorio estados, CatalogoServicio catalogo,
+                          java.time.Clock reloj) {
         this.sesiones = sesiones;
         this.registros = registros;
         this.estados = estados;
         this.catalogo = catalogo;
+        this.reloj = reloj;
+    }
+
+    private void exigirFechaProgramable(java.time.LocalDate fecha) {
+        java.time.LocalDate hoy = java.time.LocalDate.now(reloj);
+        if (fecha.isBefore(hoy)) {
+            throw ErrorDeNegocio.invalido(
+                "No se puede programar una sesión para un día que ya pasó. Hoy es " + hoy + ".");
+        }
+        if (fecha.isAfter(hoy.plusDays(30))) {
+            throw ErrorDeNegocio.invalido(
+                "No se puede programar con más de treinta días de anticipación.");
+        }
     }
 
     @Transactional
@@ -41,6 +62,7 @@ public class SesionServicio {
         if (!peticion.horaFin().isAfter(peticion.horaInicio())) {
             throw ErrorDeNegocio.invalido("La hora de término tiene que ser posterior a la de inicio.");
         }
+        exigirFechaProgramable(peticion.fecha());
         catalogo.exigirAcceso(peticion.idAcceso());
         Integer idBloque = catalogo.bloqueDe(peticion.horaInicio());
 

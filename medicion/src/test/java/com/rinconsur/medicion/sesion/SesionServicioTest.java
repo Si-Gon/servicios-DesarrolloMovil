@@ -46,7 +46,9 @@ class SesionServicioTest {
         registros = mock(RegistroRepositorio.class);
         estados = mock(EstadoSesionRepositorio.class);
         catalogo = mock(CatalogoServicio.class);
-        servicio = new SesionServicio(sesiones, registros, estados, catalogo);
+        java.time.Clock fijo = java.time.Clock.fixed(
+            java.time.Instant.parse("2026-09-15T12:00:00Z"), java.time.ZoneId.of("America/Santiago"));
+        servicio = new SesionServicio(sesiones, registros, estados, catalogo, fijo);
 
         when(estados.findByNombre("Programada")).thenReturn(Optional.of(estado(1, "Programada")));
         when(estados.findByNombre("En curso")).thenReturn(Optional.of(estado(2, "En curso")));
