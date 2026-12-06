@@ -76,4 +76,16 @@ class JwtServicioTest {
         assertThat(Jwts.parser().verifyWith(llave).build().parseSignedClaims(a).getPayload().get("rol"))
             .isEqualTo("P-01");
     }
+
+    @Test
+    void rutDe_conUnTokenQueEmitioElServicio_devuelveElRut() {
+        String token = jwt.emitir(usuario("P-01"));
+
+        assertThat(jwt.rutDe(token)).contains("15.234.871-1");
+    }
+
+    @Test
+    void rutDe_conUnTextoQueNoEsUnToken_devuelveVacio() {
+        assertThat(jwt.rutDe("no-es-un-token")).isEmpty();
+    }
 }

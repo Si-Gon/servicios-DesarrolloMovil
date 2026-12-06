@@ -2,9 +2,12 @@ package com.rinconsur.usuarios.seguridad;
 
 import com.rinconsur.usuarios.dto.CrearUsuarioPeticion;
 import com.rinconsur.usuarios.dto.EditarUsuarioPeticion;
+import com.rinconsur.usuarios.dto.PreguntasUsuarioPeticion;
+import com.rinconsur.usuarios.dto.RecuperarPeticion;
 import com.rinconsur.usuarios.dto.UsuarioCreado;
 import com.rinconsur.usuarios.dto.UsuarioVista;
 import com.rinconsur.usuarios.excepcion.ErrorDeNegocio;
+import com.rinconsur.usuarios.model.RespuestaSeguridad;
 import com.rinconsur.usuarios.model.Rol;
 import com.rinconsur.usuarios.model.Usuario;
 import com.rinconsur.usuarios.repository.RespuestaSeguridadRepositorio;
@@ -25,6 +28,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -384,5 +388,149 @@ class CuentasServicioTest {
             "Nadie", "Nada", null, "nadie@rinconsur.cl", null, "F", "P-04", true)))
             .isInstanceOf(ErrorDeNegocio.class)
             .hasMessageContaining("No existe la cuenta 99.");
+    }
+
+    private RespuestaSeguridad respuesta(int idPregunta) {
+        RespuestaSeguridad r = new RespuestaSeguridad();
+        r.setIdUsuario(1);
+        r.setIdPregunta(idPregunta);
+        r.setRespuestaHash("hash");
+        return r;
+    }
+
+    @Test
+    void guardarRespuestas_guardaUnaFilaPorPreguntaConLaRespuestaHasheada() {
+        when(usuarios.findByRut("15.234.871-1"))
+            .thenReturn(Optional.of(cuenta("P-05", true, "rincon2026")));
+
+        servicio.guardarRespuestas("15234871-1", List.of(
+            new PreguntasUsuarioPeticion.Respuesta(2, " Thor "),
+            new PreguntasUsuarioPeticion.Respuesta(5, "Azul")
+        ));
+
+        verify(respuestas).deleteByIdUsuario(1);
+        ArgumentCaptor<RespuestaSeguridad> captor = ArgumentCaptor.forClass(RespuestaSeguridad.class);
+        verify(respuestas, times(2)).save(captor.capture());
+        assertThat(captor.getAllValues()).extracting(RespuestaSeguridad::getIdPregunta)
+            .containsExactlyInAnyOrder(2, 5);
+        assertThat(captor.getAllValues().get(0).getRespuestaHash()).isNotEqualTo("thor");
+        assertThat(claves.verificar("15.234.871-1", "thor",
+            captor.getAllValues().get(0).getRespuestaHash())).isTrue();
+    }
+
+    @Test
+    void guardarRespuestasPorId_conUnaCuentaQueNoExiste_avisaCualEs() {
+        when(usuarios.findById(99)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> servicio.guardarRespuestasPorId(99,
+            List.of(new PreguntasUsuarioPeticion.Respuesta(1, "Thor"))))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("No existe la cuenta 99");
+    }
+
+    @Test
+    void guardarRespuestasPorId_reemplazaLasQueHabia() {
+        when(usuarios.findById(1)).thenReturn(Optional.of(cuenta("P-04", true, "rincon2026")));
+
+        servicio.guardarRespuestasPorId(1,
+            List.of(new PreguntasUsuarioPeticion.Respuesta(3, "Thor")));
+
+        verify(respuestas).deleteByIdUsuario(1);
+        verify(respuestas).save(any(RespuestaSeguridad.class));
+    }
+
+    @Test
+    void preguntasDe_devuelveLosIdsEnOrden() {
+        when(usuarios.findByRut("15.234.871-1"))
+            .thenReturn(Optional.of(cuenta("P-04", true, "rincon2026")));
+        when(respuestas.findByIdUsuario(1)).thenReturn(List.of(respuesta(5), respuesta(2)));
+
+        assertThat(servicio.preguntasDe("15234871-1")).containsExactly(2, 5);
+    }
+
+    @Test
+    void preguntasDe_conUnRutQueNoExiste_devuelveVacio() {
+        when(usuarios.findByRut(anyString())).thenReturn(Optional.empty());
+
+        assertThat(servicio.preguntasDe("15.234.871-1")).isEmpty();
+    }
+
+    @Test
+    void recuperar_conLasRespuestasCorrectas_dejaLaClaveNueva() {
+        Usuario u = cuenta("P-04", true, "viejaClave1");
+        when(usuarios.findByRut("15.234.871-1")).thenReturn(Optional.of(u));
+        RespuestaSeguridad guardada = new RespuestaSeguridad();
+        guardada.setIdPregunta(3);
+        guardada.setRespuestaHash(claves.hashear("15.234.871-1", "thor"));
+        when(respuestas.findByIdUsuario(1)).thenReturn(List.of(guardada));
+
+        servicio.recuperar(new RecuperarPeticion("15234871-1",
+            List.of(new RecuperarPeticion.Respuesta(3, " THOR ")), "NuevaClave1"));
+
+        assertThat(u.getDebeCambiarClave()).isFalse();
+        assertThat(claves.verificar("15.234.871-1", "NuevaClave1", u.getPasswordHash())).isTrue();
+    }
+
+    @Test
+    void recuperar_conUnaRespuestaEquivocada_noAutoriza() {
+        Usuario u = cuenta("P-04", true, "viejaClave1");
+        when(usuarios.findByRut("15.234.871-1")).thenReturn(Optional.of(u));
+        RespuestaSeguridad guardada = new RespuestaSeguridad();
+        guardada.setIdPregunta(3);
+        guardada.setRespuestaHash(claves.hashear("15.234.871-1", "thor"));
+        when(respuestas.findByIdUsuario(1)).thenReturn(List.of(guardada));
+
+        assertThatThrownBy(() -> servicio.recuperar(new RecuperarPeticion("15234871-1",
+            List.of(new RecuperarPeticion.Respuesta(3, "Loki")), "NuevaClave1")))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("Las respuestas no coinciden");
+    }
+
+    @Test
+    void recuperar_sinPreguntasGuardadas_avisaQueFaltan() {
+        when(usuarios.findByRut("15.234.871-1"))
+            .thenReturn(Optional.of(cuenta("P-04", true, "rincon2026")));
+        when(respuestas.findByIdUsuario(1)).thenReturn(List.of());
+
+        assertThatThrownBy(() -> servicio.recuperar(new RecuperarPeticion("15234871-1",
+            List.of(new RecuperarPeticion.Respuesta(3, "Thor")), "NuevaClave1")))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("todavía no tiene preguntas");
+    }
+
+    @Test
+    void recuperar_conLaCuentaDesactivada_noDejaSeguir() {
+        when(usuarios.findByRut("15.234.871-1"))
+            .thenReturn(Optional.of(cuenta("P-04", false, "rincon2026")));
+
+        assertThatThrownBy(() -> servicio.recuperar(new RecuperarPeticion("15234871-1",
+            List.of(new RecuperarPeticion.Respuesta(3, "Thor")), "NuevaClave1")))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("desactivada");
+    }
+
+    @Test
+    void padron_traeSoloLasCuentasActivas() {
+        when(usuarios.findByActivoTrueOrderByNombresAsc())
+            .thenReturn(List.of(cuenta("P-02", true, "rincon2026")));
+
+        assertThat(servicio.padron()).hasSize(1);
+    }
+
+    @Test
+    void observadores_traeSoloElPerfilObservador() {
+        when(usuarios.findByRolCodigoAndActivoTrueOrderByNombresAsc("P-04"))
+            .thenReturn(List.of(cuenta("P-04", true, "rincon2026")));
+
+        assertThat(servicio.observadores()).hasSize(1);
+    }
+
+    @Test
+    void buscar_conUnIdQueNoExiste_responde404() {
+        when(usuarios.findById(99)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> servicio.buscar(99))
+            .isInstanceOf(ErrorDeNegocio.class)
+            .hasMessageContaining("No existe una cuenta");
     }
 }

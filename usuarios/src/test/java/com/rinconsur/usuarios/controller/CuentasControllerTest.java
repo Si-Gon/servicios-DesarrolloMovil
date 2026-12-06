@@ -26,8 +26,11 @@ import java.util.Optional;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -195,5 +198,117 @@ class CuentasControllerTest {
                     """))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.motivo").value("El perfil tiene que ser P-01 a P-05."));
+    }
+
+    @Test
+    void padron_devuelveLasPersonasActivas() throws Exception {
+        when(cuentas.padron()).thenReturn(List.of(vista(), vista()));
+
+        mvc.perform(get("/api/usuarios/padron"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(2))
+            .andExpect(jsonPath("$[0].nombre").value("Carolina Soto"));
+    }
+
+    @Test
+    void observadores_devuelveLosDelPerfilObservador() throws Exception {
+        when(cuentas.observadores()).thenReturn(List.of(vista()));
+
+        mvc.perform(get("/api/usuarios/observadores"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].rol").value("P-01"));
+    }
+
+    @Test
+    void editar_corrigeLosDatosDeLaCuenta() throws Exception {
+        when(cuentas.editar(any(), any())).thenReturn(vista());
+
+        mvc.perform(patch("/api/usuarios/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"nombres":"Carolina","apellidoPaterno":"Soto","correo":"carolina@rinconsur.cl",
+                     "telefono":"+56 9 1111 2222","genero":"F","rol":"P-01","activo":true}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.nombre").value("Carolina Soto"));
+    }
+
+    @Test
+    void guardarPreguntas_conUnTokenValido_responde200() throws Exception {
+        when(jwt.rutDe("token-bueno")).thenReturn(Optional.of("15.234.871-1"));
+
+        mvc.perform(put("/api/auth/preguntas")
+                .header("Authorization", "Bearer token-bueno")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"respuestas":[{"idPregunta":1,"respuesta":"Thor"}]}
+                    """))
+            .andExpect(status().isOk());
+
+        verify(cuentas).guardarRespuestas("15.234.871-1",
+            List.of(new com.rinconsur.usuarios.dto.PreguntasUsuarioPeticion.Respuesta(1, "Thor")));
+    }
+
+    @Test
+    void guardarPreguntas_conUnTokenVencido_responde401() throws Exception {
+        when(jwt.rutDe(anyString())).thenReturn(Optional.empty());
+
+        mvc.perform(put("/api/auth/preguntas")
+                .header("Authorization", "Bearer token-vencido")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"respuestas":[{"idPregunta":1,"respuesta":"Thor"}]}
+                    """))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.motivo").value("Tu sesión expiró."));
+    }
+
+    @Test
+    void preguntasDe_devuelveLosIdsQueEligioLaCuenta() throws Exception {
+        when(cuentas.preguntasDe("15.234.871-1")).thenReturn(List.of(1, 3));
+
+        mvc.perform(get("/api/auth/preguntas/15.234.871-1"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0]").value(1))
+            .andExpect(jsonPath("$[1]").value(3));
+    }
+
+    @Test
+    void recuperar_conLasRespuestasCorrectas_responde200() throws Exception {
+        mvc.perform(post("/api/auth/recuperar")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"rut":"15.234.871-1","respuestas":[{"idPregunta":1,"respuesta":"Thor"}],
+                     "claveNueva":"NuevaClave1"}
+                    """))
+            .andExpect(status().isOk());
+
+        verify(cuentas).recuperar(any());
+    }
+
+    @Test
+    void cambiarClave_sinToken_responde401() throws Exception {
+        mvc.perform(put("/api/auth/clave")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"claveNueva":"NuevaClave1"}
+                    """))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.motivo").value("Falta el token o no es válido."));
+    }
+
+    @Test
+    void cambiarClave_conUnTokenValido_responde204() throws Exception {
+        when(jwt.rutDe("token-bueno")).thenReturn(Optional.of("15.234.871-1"));
+
+        mvc.perform(put("/api/auth/clave")
+                .header("Authorization", "Bearer token-bueno")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"claveNueva":"NuevaClave1"}
+                    """))
+            .andExpect(status().isNoContent());
+
+        verify(cuentas).cambiarClave("15.234.871-1", "NuevaClave1");
     }
 }
