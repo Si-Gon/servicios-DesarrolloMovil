@@ -73,7 +73,6 @@ CORS. Cada servicio sigue teniendo además el suyo en `http://localhost:809x/swa
 | Método | Ruta | Qué devuelve |
 |---|---|---|
 | GET | `/api/catalogos/accesos` | Los cuatro accesos de la tienda (A1 a A4) |
-| GET | `/api/catalogos/accesos/{codigo}` | Un acceso por su código |
 | GET | `/api/catalogos/bloques` | Los once bloques horarios |
 | GET | `/api/catalogos/clasificaciones` | Visita, tránsito y no determinado |
 | GET | `/api/catalogos/rangos` | Rangos etarios en orden |
@@ -85,10 +84,17 @@ CORS. Cada servicio sigue teniendo además el suyo en `http://localhost:809x/swa
 |---|---|---|
 | POST | `/api/auth/login` | `{token, usuario}`; el token lleva el perfil dentro |
 | GET | `/api/auth/preguntas` | Preguntas de seguridad activas |
-| GET | `/api/usuarios` | Las cuentas, por perfil y nombre |
+| PUT | `/api/auth/preguntas` | Guarda las preguntas de la cuenta del token |
+| GET | `/api/auth/preguntas/{rut}` | Las preguntas que eligió una cuenta |
+| POST | `/api/auth/recuperar` | Recupera la cuenta con las respuestas de seguridad |
+| PUT | `/api/auth/clave` | Cambia la clave de la cuenta del token |
+| GET | `/api/usuarios` | Todas las cuentas, activas e inactivas |
+| GET | `/api/usuarios/padron` | Solo las personas activas |
+| GET | `/api/usuarios/observadores` | Los observadores activos, para asignar sesión |
 | GET | `/api/usuarios/{id}` | Una cuenta |
 | GET | `/api/usuarios/roles` | Los cinco perfiles del caso |
 | POST | `/api/usuarios` | Crea la cuenta y devuelve el **código temporal** |
+| PATCH | `/api/usuarios/{id}` | Corrige los datos de una cuenta o la desactiva |
 
 ### Medición (8093)
 
@@ -98,7 +104,8 @@ CORS. Cada servicio sigue teniendo además el suyo en `http://localhost:809x/swa
 | GET | `/api/sesiones/por-validar` | Cerradas por el observador, esperando revisión |
 | GET | `/api/sesiones/{id}` | Una sesión con su estado y sus registros |
 | POST | `/api/sesiones` | Programa una sesión; el bloque se deduce de la hora de inicio |
-| PATCH | `/api/sesiones/{id}/iniciar` | Marca el inicio real |
+| PATCH | `/api/sesiones/{id}` | Cambia el acceso, el horario o el observador de una programada |
+| DELETE | `/api/sesiones/{id}` | Elimina una programada que nunca se inició y sin registros || PATCH | `/api/sesiones/{id}/iniciar` | Marca el inicio real |
 | PATCH | `/api/sesiones/{id}/cerrar` | Cierra; exige el mínimo de 30 registros |
 | PATCH | `/api/sesiones/{id}/validar` | Valida una sesión cerrada |
 | PATCH | `/api/sesiones/{id}/rechazar` | Rechaza con motivo escrito |
@@ -110,7 +117,16 @@ CORS. Cada servicio sigue teniendo además el suyo en `http://localhost:809x/swa
 | GET | `/api/indicadores/{fecha}/accesos` | Desglose por acceso del día: ingresos y tránsito de cada puerta |
 | GET | `/api/indicadores/accesos?tipoDia=Habil` | Desglose por acceso de un tipo de día, con `desde` y `hasta` opcionales |
 | GET | `/api/indicadores/pendientes/{fecha}` | Bloques con ingresos cargados sin sesión validada |
-
+| GET | `/api/carga/{fecha}` | La carga registrada de un día |
+| PUT | `/api/carga/{fecha}` | Guarda o corrige la carga del día |
+| GET | `/api/metas/{anio}/{mes}` | La meta de conversión del mes |
+| PUT | `/api/metas/{anio}/{mes}` | Fija o corrige la meta del mes |
+| GET | `/api/eventos?fecha=` | Los eventos que cubren una fecha |
+| POST | `/api/eventos` | Registra un evento; el código lo asigna el servicio |
+| DELETE | `/api/eventos/{codigo}?motivo=` | Anula el evento; la fila y su historial se conservan |
+| GET | `/api/indicadores/supervisores` | Rendimiento por supervisor |
+| GET | `/api/indicadores/personal` | Rendimiento por observador |
+| GET | `/api/indicadores/reporte/{fecha}` | Reporte de jefatura del mes de esa fecha |
 ## Las reglas de la sesión
 
 El ciclo de una sesión está escrito en el servicio, no en la app: la app solo toca botones.
@@ -129,6 +145,16 @@ Programada → En curso → Finalizada → Validada
   se tocó el botón, la respuesta es `409` con el estado real («Ahora está en «En curso»»).
 - **Anular no borra**: deja la marca, quién la hizo, cuándo y por qué. El registro sigue en la base
   y deja de contar para los indicadores.
+- **No se programa al pasado ni a más de treinta días.** El servicio compara la fecha con su propio
+  «hoy», no con la del teléfono: si el equipo tiene la hora corrida, responde `400` en vez de aceptar
+  una sesión para un día que no existe.
+- **Una persona no puede tener dos sesiones en curso.** Al iniciar, el servicio busca otra sesión
+  abierta del mismo observador y responde `409` con el motivo; con dos abiertas no se sabría a cuál
+  pertenece cada registro.
+- **Eliminar es solo para lo que nunca ocurrió.** `DELETE` sobre una sesión programada exige que no se
+  haya iniciado y que no tenga registros. Si ya se ejecutó, el camino es rechazarla, que deja el motivo.
+- **Anular un evento no lo borra.** `DELETE /api/eventos/{codigo}` escribe `anulado`, el motivo, quién y
+  cuándo: el evento sigue en la base para explicar la variación del flujo.
 - **Quién anota sale del token.** El gateway pasa `X-Usuario-Id`; el servicio compara contra el
   observador de la sesión y responde `403` si es otra persona.
 
@@ -228,18 +254,18 @@ filtro corre dentro del ruteo y esa petición no llega a ninguna ruta.
 mvn verify
 ```
 
-**149 pruebas** en los cuatro módulos con lógica (medición 63, usuarios 40, gateway 29, catálogos 17)
-y **94,3 % de cobertura de líneas**, medida con JaCoCo sobre lo que tiene reglas: servicios,
+**212 pruebas** en los cuatro módulos con lógica (usuarios 77, medición 91, gateway 29, catálogos 15)
+y **93,1 % de cobertura de líneas**, medida con JaCoCo sobre lo que tiene reglas: servicios,
 controladores, filtros y manejadores de error. Los DTO, las entidades, los repositorios y las clases
 de arranque quedan fuera a propósito: no tienen decisiones que probar y contarlos infla el número.
 
 | Módulo | Líneas cubiertas | Cobertura |
 |---|---|---|
-| `catalogos` | 46/46 | 100 % |
+| `catalogos` | 43/43 | 100 % |
 | `gateway` | 75/75 | 100 % |
-| `medicion` | 265/283 | 93,6 % |
-| `usuarios` | 157/172 | 91,3 % |
-| **Total** | **543/576** | **94,3 %** |
+| `usuarios` | 279/288 | 96,9 % |
+| `medicion` | 437/490 | 89,2 % |
+| **total** | **834/896** | **93,1 %** |
 
 La compuerta está en el pom padre (`jacoco-maven-plugin`, `check` en `verify`, mínimo 80 % por
 módulo): si una prueba deja de cubrir una regla, el build falla y no llega a la entrega. `eureka`
@@ -330,5 +356,4 @@ Funcionando y verificado contra MySQL 8.4:
   persona (`200`), con las filas correspondientes en MySQL;
 - el Swagger del gateway reúne las tres APIs en una sola página.
 
-Pendiente: la carga de la tienda (conteos por bloque y transacciones, que es lo que alimenta la
-conversión) y llevar la conexión a las pantallas de la app, que hoy siguen leyendo SQLite.
+Pendiente: la importación del archivo del punto de venta para llenar la carga del día de una vez.
