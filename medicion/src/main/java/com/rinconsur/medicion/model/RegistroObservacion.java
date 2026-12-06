@@ -52,4 +52,7 @@ public class RegistroObservacion {
 
     @Column(name = "motivo_anulacion", length = 200)
     private String motivoAnulacion;
+
+    @Column(name = "uuid_cliente", length = 36)
+    private String uuidCliente;
 }

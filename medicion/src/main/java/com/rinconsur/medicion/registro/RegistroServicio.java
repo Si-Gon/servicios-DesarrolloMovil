@@ -26,6 +26,14 @@ public class RegistroServicio {
 
     @Transactional
     public RegistroVista registrar(RegistrarPeticion peticion, Integer idObservador) {
+        String uuid = normalizarUuid(peticion.uuidCliente());
+        if (uuid != null) {
+            var previo = registros.findByIdSesionAndUuidCliente(peticion.idSesion(), uuid);
+            if (previo.isPresent()) {
+                return RegistroVista.de(previo.get());
+            }
+        }
+
         SesionObservacion s = sesiones.findById(peticion.idSesion())
             .orElseThrow(() -> ErrorDeNegocio.noEncontrado("No existe esa sesión."));
         if (!"En curso".equalsIgnoreCase(s.getEstado().getNombre())) {
@@ -45,7 +53,16 @@ public class RegistroServicio {
         r.setComprasOtraTienda(Boolean.TRUE.equals(peticion.comprasOtraTienda()));
         r.setIdAccesoDestino(peticion.idAccesoDestino());
         r.setAnulado(Boolean.FALSE);
+        r.setUuidCliente(uuid);
         return RegistroVista.de(registros.save(r));
+    }
+
+    private static String normalizarUuid(String uuid) {
+        if (uuid == null) {
+            return null;
+        }
+        String limpio = uuid.trim();
+        return limpio.isEmpty() ? null : limpio;
     }
 
     @Transactional

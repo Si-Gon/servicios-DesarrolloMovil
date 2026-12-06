@@ -1,6 +1,7 @@
 package com.rinconsur.medicion.dto;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 public record RegistrarPeticion(
     @NotNull(message = "Indica la sesión.") Integer idSesion,
@@ -10,5 +11,8 @@ public record RegistrarPeticion(
     Boolean comprasOtraTienda,
     Integer idAccesoDestino,
 
-    java.time.LocalDateTime fechaHora
+    java.time.LocalDateTime fechaHora,
+
+    @Size(max = 36, message = "La clave del registro es demasiado larga.")
+    String uuidCliente
 ) { }

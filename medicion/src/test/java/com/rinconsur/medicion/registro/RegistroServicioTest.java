@@ -59,7 +59,38 @@ class RegistroServicioTest {
     }
 
     private RegistrarPeticion peticion(LocalDateTime cuando) {
-        return new RegistrarPeticion(1, 1, 4, 2, false, 2, cuando);
+        return new RegistrarPeticion(1, 1, 4, 2, false, 2, cuando, null);
+    }
+
+    private RegistrarPeticion peticionConClave(LocalDateTime cuando, String uuid) {
+        return new RegistrarPeticion(1, 1, 4, 2, false, 2, cuando, uuid);
+    }
+
+    @Test
+    void registrar_conLaMismaClaveDelTelefono_devuelveElRegistroQueYaExiste() {
+        RegistroObservacion guardado = new RegistroObservacion();
+        guardado.setId(77);
+        guardado.setIdSesion(1);
+        guardado.setUuidCliente("8d1a-uuid");
+        when(registros.findByIdSesionAndUuidCliente(1, "8d1a-uuid")).thenReturn(Optional.of(guardado));
+
+        RegistroVista vista = servicio.registrar(
+            peticionConClave(LocalDateTime.of(2026, 12, 6, 19, 40), "8d1a-uuid"), 5);
+
+        assertThat(vista.id()).isEqualTo(77);
+        verify(registros, never()).save(any(RegistroObservacion.class));
+        verify(sesiones, never()).findById(any());
+    }
+
+    @Test
+    void registrar_conClaveDelTelefono_laGuardaEnLaFila() {
+        when(sesiones.findById(1)).thenReturn(Optional.of(sesion("En curso", 5)));
+
+        servicio.registrar(peticionConClave(null, "clave-del-telefono"), 5);
+
+        ArgumentCaptor<RegistroObservacion> guardado = ArgumentCaptor.forClass(RegistroObservacion.class);
+        verify(registros).save(guardado.capture());
+        assertThat(guardado.getValue().getUuidCliente()).isEqualTo("clave-del-telefono");
     }
 
     @Test
