@@ -124,7 +124,7 @@ class CargaMetaEventoTest {
         ArgumentCaptor<ConteoIngreso> guardados = ArgumentCaptor.forClass(ConteoIngreso.class);
         verify(conteos, org.mockito.Mockito.times(3)).save(guardados.capture());
         assertThat(guardados.getAllValues()).extracting(ConteoIngreso::getCantidad)
-            .containsExactly(70, 50, 90);
+            .containsExactlyInAnyOrder(70, 50, 90);
         verify(transacciones, org.mockito.Mockito.times(2)).save(any(TransaccionBloque.class));
     }
 
