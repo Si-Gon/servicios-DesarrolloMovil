@@ -75,12 +75,11 @@ class IndicadoresYReporteControllerTest {
     }
 
     @Test
-    void delDia_deUnDiaSinCifras_devuelveVacioParaQueLaAppCaigaALoLocal() throws Exception {
+    void delDia_deUnDiaSinCifras_devuelve204ParaQueLaAppNoInviertaCifras() throws Exception {
         when(indicadores.filaDelDia(any())).thenReturn(List.of());
 
         mvc.perform(get("/api/indicadores/2026-11-21"))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$").doesNotExist());
+            .andExpect(status().isNoContent());
     }
 
     @Test

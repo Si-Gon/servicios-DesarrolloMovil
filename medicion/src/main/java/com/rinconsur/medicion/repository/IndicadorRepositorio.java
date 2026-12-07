@@ -38,7 +38,19 @@ public interface IndicadorRepositorio extends Repository<SesionObservacion, Inte
                                @Param("hasta") LocalDate hasta);
 
     @Query(value = """
-        SELECT id_acceso, COALESCE(SUM(ingresos), 0), SUM(transito_estimado),
+        SELECT COALESCE(SUM(vv.registros_validos), 0), COUNT(DISTINCT vv.id_bloque),
+               COUNT(DISTINCT vv.fecha), COUNT(DISTINCT vv.id_sesion)
+        FROM v_sesion_proporcion vv
+        JOIN v_tipo_dia td ON td.fecha = vv.fecha
+        WHERE vv.estado = 'Validada' AND td.tipo_dia = :tipo
+          AND vv.fecha BETWEEN :desde AND :hasta
+        """, nativeQuery = true)
+    List<Object[]> medicionDelPeriodo(@Param("tipo") String tipo,
+                                      @Param("desde") LocalDate desde,
+                                      @Param("hasta") LocalDate hasta);
+
+    @Query(value = """
+        SELECT COALESCE(id_acceso, 0) AS id_acceso, COALESCE(SUM(ingresos), 0), SUM(transito_estimado),
                CASE WHEN SUM(CASE WHEN origen = 'medido' THEN 1 ELSE 0 END) > 0 THEN 'medido'
                     WHEN SUM(CASE WHEN origen = 'estimado' THEN 1 ELSE 0 END) > 0 THEN 'estimado'
                     ELSE 'sin información' END AS origen
@@ -50,7 +62,7 @@ public interface IndicadorRepositorio extends Repository<SesionObservacion, Inte
     List<Object[]> accesosDelDia(@Param("fecha") LocalDate fecha);
 
     @Query(value = """
-        SELECT id_acceso, COALESCE(SUM(ingresos), 0), SUM(transito_estimado),
+        SELECT COALESCE(id_acceso, 0) AS id_acceso, COALESCE(SUM(ingresos), 0), SUM(transito_estimado),
                CASE WHEN SUM(CASE WHEN origen = 'medido' THEN 1 ELSE 0 END) > 0 THEN 'medido'
                     WHEN SUM(CASE WHEN origen = 'estimado' THEN 1 ELSE 0 END) > 0 THEN 'estimado'
                     ELSE 'sin información' END AS origen

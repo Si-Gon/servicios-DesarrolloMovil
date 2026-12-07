@@ -2,9 +2,11 @@ package com.rinconsur.medicion.controller;
 
 import com.rinconsur.medicion.dto.AccesoVista;
 import com.rinconsur.medicion.dto.IndicadorDiaVista;
+import com.rinconsur.medicion.dto.MedicionVista;
 import com.rinconsur.medicion.repository.IndicadorRepositorio;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.ResponseEntity;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,17 +31,18 @@ public class IndicadoresController {
     }
 
     @GetMapping("/{fecha}")
-    @Operation(summary = "Conversión y tránsito de un día; null si la tienda no cargó sus cifras")
-    public IndicadorDiaVista delDia(
+    @Operation(summary = "Conversión y tránsito de un día; 204 si la tienda no cargó sus cifras")
+    public ResponseEntity<IndicadorDiaVista> delDia(
         @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha
     ) {
         List<Object[]> filas = indicadores.filaDelDia(fecha);
-        return filas.isEmpty() ? null : aVistaDelDia(filas.get(0), fecha);
+        if (filas.isEmpty()) return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(aVistaDelDia(filas.get(0), fecha));
     }
 
     @GetMapping
     @Operation(summary = "Agregado por tipo de día (Habil o Fin de semana), opcionalmente de una semana")
-    public IndicadorDiaVista delTipo(
+    public ResponseEntity<IndicadorDiaVista> delTipo(
         @RequestParam String tipoDia,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta
@@ -48,7 +51,28 @@ public class IndicadoresController {
         LocalDate inicio = desde == null ? LocalDate.of(1900, 1, 1) : desde;
         LocalDate fin = hasta == null ? LocalDate.of(2999, 12, 31) : hasta;
         List<Object[]> filas = indicadores.filaDelTipo(tipoDia, inicio, fin);
-        return filas.isEmpty() ? null : aVista(filas.get(0));
+        if (filas.isEmpty()) return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(aVista(filas.get(0)));
+    }
+
+    @GetMapping("/medicion")
+    @Operation(summary = "Personas y bloques medidos de un tipo de día, opcionalmente de una semana")
+    public MedicionVista medicion(
+        @RequestParam String tipoDia,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta
+    ) {
+        LocalDate inicio = desde == null ? LocalDate.of(1900, 1, 1) : desde;
+        LocalDate fin = hasta == null ? LocalDate.of(2999, 12, 31) : hasta;
+        List<Object[]> filas = indicadores.medicionDelPeriodo(tipoDia, inicio, fin);
+        if (filas.isEmpty()) return new MedicionVista(0, 0, 0, 0);
+        Object[] f = filas.get(0);
+        return new MedicionVista(
+            f[0] == null ? 0 : ((Number) f[0]).longValue(),
+            f[1] == null ? 0 : ((Number) f[1]).intValue(),
+            f[2] == null ? 0 : ((Number) f[2]).intValue(),
+            f[3] == null ? 0 : ((Number) f[3]).intValue()
+        );
     }
 
     @GetMapping("/accesos")
@@ -78,7 +102,7 @@ public class IndicadoresController {
     ) {
         return indicadores.pendientesDeMedir(fecha).stream().map(f -> Map.of(
             "fecha", String.valueOf(f[1]),
-            "idAcceso", f[0],
+            "idAcceso", f[0] == null ? 0 : f[0],
             "idBloque", f[2],
             "ultimaSesionValida", f[3] == null ? "" : String.valueOf(f[3]),
             "diasSinMedir", f[4] == null ? 0 : f[4],
@@ -88,8 +112,8 @@ public class IndicadoresController {
 
     private List<AccesoVista> aAccesos(List<Object[]> filas) {
         return filas.stream().map(f -> new AccesoVista(
-            ((Number) f[0]).intValue(),
-            ((Number) f[1]).longValue(),
+            f[0] == null ? 0 : ((Number) f[0]).intValue(),
+            f[1] == null ? 0L : ((Number) f[1]).longValue(),
             f[2] == null ? null : ((Number) f[2]).longValue(),
             String.valueOf(f[3])
         )).toList();
